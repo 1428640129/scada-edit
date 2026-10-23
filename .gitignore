@@ -1,0 +1,12 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+test-results
+playwright-report
+
+.vite-dev*.log
+*.log
+/dist.zip
+*.tsbuildinfo

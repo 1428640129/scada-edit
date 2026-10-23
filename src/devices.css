@@ -1,0 +1,101 @@
+.device-library-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 16px 3px;
+  padding: 10px 0 14px;
+  color: #43536b;
+  border-bottom: 1px solid #e5e9f1;
+  font-size: 12px;
+}
+.device-library-caption span {
+  color: #8492a6;
+  font-size: 11px;
+}
+.device-search {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.device-expand-all {
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+  height: 30px;
+  border: 0;
+  border-radius: 5px;
+  color: #7c8ca4;
+  background: transparent;
+  cursor: pointer;
+}
+.device-expand-all:hover:not(:disabled) {
+  background: #edf3ff;
+  color: #3564e4;
+}
+.device-expand-all:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.device-group {
+  margin-bottom: 3px;
+}
+.device-group-heading {
+  display: flex;
+  width: 100%;
+  gap: 9px;
+  align-items: center;
+  padding: 14px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #495a73;
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+}
+.device-group-heading > span {
+  flex: 1;
+}
+.device-group-heading:hover {
+  color: #3564e4;
+  background: #f1f5fc;
+}
+.device-group-heading[aria-expanded='true'] {
+  color: #3564e4;
+}
+.device-grid {
+  padding: 2px 0 12px;
+}
+.device-card {
+  min-height: 104px;
+  gap: 10px;
+}
+.device-card > svg {
+  width: 46px;
+  height: 46px;
+  color: #7b99c7;
+}
+.device-card:focus-visible,
+.device-group-heading:focus-visible,
+.device-expand-all:focus-visible {
+  outline: 2px solid #7295ec;
+  outline-offset: 2px;
+}
+html[data-appearance='dark'] .device-library-caption {
+  color: #b7c5da;
+  border-color: #2c3543;
+}
+html[data-appearance='dark'] .device-group-heading {
+  color: #bac5d5;
+}
+html[data-appearance='dark'] .device-group-heading:hover,
+html[data-appearance='dark'] .device-expand-all:hover:not(:disabled) {
+  background: #202c3a;
+  color: #a1bfff;
+}
+html[data-appearance='dark'] .device-group-heading[aria-expanded='true'] {
+  color: #80a8ff;
+}
+html[data-appearance='dark'] .device-card > svg {
+  color: #9aaecb;
+}

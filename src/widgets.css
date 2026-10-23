@@ -1,0 +1,229 @@
+.studio-widget-host {
+  position: absolute;
+  z-index: 5;
+}
+.studio-widget-host.is-selected {
+  outline: 1px solid #7295ec !important;
+}
+.studio-widget-host.is-locked {
+  filter: grayscale(1) saturate(0.2) opacity(0.58);
+}
+.studio-widget-scale {
+  transform-origin: top left;
+}
+.studio-widget.n-config-provider {
+  height: 100%;
+  width: 100%;
+  color: #334155;
+  --widget-muted: #8190a5;
+  --widget-line: #e8edf5;
+  background: #ffffff;
+  border: 1px solid #e2e8f1;
+  border-radius: 8px;
+}
+.studio-widget.widget-dark {
+  color: #d2dceb;
+  --widget-muted: #90a2bc;
+  --widget-line: #344154;
+  background: #1e2735;
+  border-color: #344154;
+}
+.widget-content {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 17px;
+  box-sizing: border-box;
+}
+.widget-form .widget-content {
+  justify-content: center;
+  padding: 10px 12px;
+}
+.widget-heading {
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 25px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.widget-heading small {
+  color: var(--widget-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.widget-copy {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.widget-muted {
+  color: var(--widget-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.widget-card.n-card {
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+.widget-container-card.n-config-provider {
+  overflow: hidden;
+}
+.widget-container-card .widget-card .n-card-header {
+  min-height: 52px;
+  padding: 13px 16px 10px;
+  box-sizing: border-box;
+}
+.widget-card .n-card__content {
+  overflow: hidden;
+}
+.widget-container-card .widget-card .n-card__content {
+  margin: 0 15px 15px;
+  padding: 12px;
+  border: 1px dashed #b9c6da;
+  border-radius: 5px;
+  background: #f8faff;
+  box-sizing: border-box;
+}
+.widget-container-card.widget-dark .widget-card .n-card__content {
+  border-color: #46566d;
+  background: #192231;
+}
+.widget-content:has(> .widget-card) {
+  padding: 0;
+}
+.widget-tabs {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+.widget-table {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.widget-statistic {
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 5px 0 12px;
+}
+.widget-statistic small {
+  font-size: 15px;
+  font-weight: 400;
+  margin-left: 8px;
+  color: var(--widget-muted);
+}
+.widget-statistic-card .widget-content {
+  padding: 11px 16px 9px;
+}
+.widget-statistic-card .widget-heading {
+  flex: 0 0 auto;
+  min-height: 19px;
+  margin-bottom: 2px;
+  font-size: 14px;
+  line-height: 19px;
+}
+.widget-statistic-card .widget-statistic {
+  flex: 0 0 auto;
+  margin: 1px 0 3px;
+  font-size: 35px;
+  line-height: 1.15;
+}
+.widget-statistic-card .widget-statistic small {
+  font-size: 13px;
+  margin-left: 6px;
+}
+.widget-statistic-card .widget-muted {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.widget-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+}
+.widget-list li {
+  padding: 11px 0;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--widget-line);
+}
+.widget-list small {
+  color: var(--widget-muted);
+}
+.widget-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.widget-chart-body {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+}
+.widget-chart {
+  width: 100%;
+  height: 100%;
+}
+.widget-chart-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+  text-align: center;
+  color: #dc7474;
+}
+.widget-properties .config-note {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #8293ad;
+  margin: 8px 0 12px;
+}
+.widget-properties .config-error {
+  color: #df7474;
+  line-height: 1.6;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.widget-properties .config-apply {
+  margin-top: 8px;
+}
+.category-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.symbol-group-toggle {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.symbol-group-toggle > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.studio-widget.widget-video {
+  overflow: hidden;
+  border-color: #2a3b54;
+  background: #0c1421;
+}
+.widget-video .widget-content {
+  padding: 0;
+}
+
+.widget-menu .widget-content { padding: 8px; }

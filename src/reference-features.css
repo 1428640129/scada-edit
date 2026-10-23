@@ -1,0 +1,321 @@
+.resource-library {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.resource-tabs {
+  display: flex;
+  margin: 0 15px 15px;
+  border-bottom: 1px solid #e9edf4;
+}
+.resource-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 9px 6px 11px;
+  font-size: 11px;
+  color: #8b98aa;
+  flex: 1;
+}
+.resource-tabs button.active {
+  color: #3564e4;
+  box-shadow: inset 0 -2px #3564e4;
+}
+.resource-tabs span {
+  font-size: 9px;
+  background: #edf2ff;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.category-filters {
+  display: flex;
+  gap: 3px;
+  margin: 3px 15px 0;
+}
+.category-filters button {
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  font-size: 10px;
+  padding: 5px 8px;
+  color: #8c9bb0;
+  flex: 1;
+  white-space: nowrap;
+}
+.category-filters button.active {
+  background: #eef3ff;
+  color: #4773d3;
+}
+.template-library {
+  overflow: auto;
+  flex: 1;
+  padding-bottom: 15px;
+}
+.template-theme {
+  margin: 0 15px 20px !important;
+  display: flex !important;
+}
+.template-theme .n-radio-button {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+}
+.template-grid {
+  padding: 0 15px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 10px;
+}
+.template-card {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #7d8ea8;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+.template-card > span {
+  width: 100%;
+}
+.template-thumb {
+  height: 62px;
+  width: 100%;
+  position: relative;
+  border: 1px solid #354357;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #1e2430;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.template-card:hover .template-thumb {
+  border-color: #6797ef;
+  box-shadow: 0 0 0 2px #6896ee24;
+}
+.template-thumb.light {
+  background: #f1f5fc;
+  border-color: #d8e4f3;
+}
+.template-title-line {
+  position: absolute;
+  top: 7px;
+  left: 30%;
+  height: 2px;
+  width: 40%;
+  background: #4e86d9;
+}
+.template-cells {
+  position: absolute;
+  inset: 15px 5px 5px;
+}
+.template-cells > span {
+  position: absolute;
+  background: #253143;
+  border: 1px solid #3a4a60;
+}
+.template-thumb.light .template-cells > span {
+  background: #e1eafb;
+  border-color: #b3c9e7;
+}
+.template-footnote {
+  margin-top: 25px;
+  font-size: 10px;
+}
+.asset-upload {
+  padding-top: 6px;
+}
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+.asset-card {
+  position: relative;
+  min-width: 0;
+}
+.asset-card > button:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e6edf5;
+  border-radius: 6px;
+  width: 100%;
+  font-size: 10px;
+  color: #8191a9;
+}
+.asset-card img {
+  height: 64px;
+  width: 100%;
+  object-fit: contain;
+  background: #f5f7fb;
+}
+.asset-card span {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.asset-card > button:hover {
+  border-color: #9ab8f3;
+}
+.asset-delete {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: #f4f7fd;
+  color: #8fa2bf;
+  padding: 3px;
+  border-radius: 0 6px 0 4px;
+}
+.asset-empty {
+  grid-column: 1/-1;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 40px 4px;
+  color: #a5b4cb;
+}
+.asset-empty strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: #8396b6;
+}
+.asset-empty p {
+  font-size: 11px;
+  line-height: 1.9;
+  margin: 0;
+}
+.asset-empty small {
+  font-size: 9px;
+}
+.background-upload {
+  width: 100%;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-direction: column;
+  background: #f5f8fc;
+  border: 1px dashed #cbd7ea;
+  border-radius: 6px;
+  color: #94a7c4;
+  font-size: 10px;
+  padding: 6px;
+  overflow: hidden;
+}
+.background-upload img {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.background-upload:hover {
+  background: #eff4ff;
+  border-color: #7da1e8;
+}
+.remove-background {
+  margin-top: 6px;
+}
+.upload-hint {
+  color: #a4afc0;
+  font-size: 9px;
+  margin-top: 7px;
+}
+.canvas-options {
+  padding: 18px 19px 24px;
+}
+.canvas-options .n-collapse-item__header-main {
+  font-size: 11px !important;
+  font-weight: 600;
+  color: #586d8b !important;
+}
+.canvas-options .n-collapse-item__content-inner {
+  padding-top: 4px !important;
+}
+.fit-radios {
+  display: flex !important;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 11px;
+  padding: 4px 0 5px;
+}
+.fit-radios .n-radio__label {
+  font-size: 11px;
+  color: #8293ad;
+}
+.has-ruler .canvas-caption {
+  left: 37px;
+  top: 36px;
+}
+.library-scroll {
+  min-height: 0;
+}
+.canvas-context {
+  gap: 2px;
+}
+.canvas-options .color-field .n-input-number {
+  width: 112px;
+}
+.canvas-options .color-field {
+  margin-top: 15px;
+}
+/* 弹窗利用宽度并排展示设置，侧栏保留纵向布局。 */
+.inspector-modal .canvas-settings-grid,
+.inspector-modal .canvas-settings .field-grid,
+.inspector-modal .fit-radios {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 12px;
+}
+.inspector-modal .canvas-settings-grid > * {
+  min-width: 0;
+}
+.inspector-modal .canvas-settings-grid > .color-field {
+  align-self: end;
+  min-height: 34px;
+}
+.inspector-modal .canvas-options .canvas-settings-grid {
+  margin-top: 15px;
+}
+.inspector-modal .canvas-options .canvas-settings-grid > .color-field {
+  margin-top: 0;
+}
+.inspector-modal .fit-radios .n-radio {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .inspector-modal .canvas-settings-grid,
+  .inspector-modal .fit-radios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.template-library .panel-description {
+  font-size: 10px;
+}
+.resource-library .symbol-group {
+  padding-top: 15px;
+}
+@media (max-width: 1200px) {
+  .canvas-context .mode-badge {
+    display: none;
+  }
+  .template-thumb {
+    height: 55px;
+  }
+  .template-theme .n-radio-button {
+    padding: 0 6px;
+  }
+}

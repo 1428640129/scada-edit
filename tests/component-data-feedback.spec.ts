@@ -1,0 +1,33 @@
+import { test, expect } from './fixtures'
+
+test('数据页应用选项 JSON 后显示成功提示并更新组件，格式错误不报成功', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('xutu-studio.inspector-layout.v2', JSON.stringify({ mode: 'docked' })))
+  await page.goto('/')
+  await page.locator('.page-tabs').getByRole('button', { name: '空白画布', exact: true }).click()
+  await page.getByRole('textbox', { name: '搜索资源' }).fill('下拉选择框')
+  await page.getByRole('button', { name: '添加下拉选择框', exact: true }).click()
+  await page.locator('.property-tabs .n-tabs-tab').filter({ hasText: '数据' }).click()
+  const input = page.getByRole('textbox', { name: '组件数据 JSON', exact: true })
+  const apply = page.locator('.behavior-panel').getByRole('button', { name: '应用数据', exact: true })
+  const success = page.getByText('应用成功', { exact: true })
+  await input.fill('{')
+  await apply.click()
+  await expect(page.locator('.behavior-error')).toBeVisible()
+  await expect(success).toHaveCount(0)
+  const data = { value: 'a', options: [{ label: '选项B', value: 'a' }, { label: '选项', value: 'b' }, { label: '选项三', value: 'c' }] }
+  await input.fill(JSON.stringify(data, null, 2))
+  await apply.click()
+  await expect(success).toBeVisible()
+  await expect(page.locator('.behavior-error')).toHaveCount(0)
+  await expect(page.locator('[data-widget-kind="select"]')).toContainText('选项B')
+  const widget = await page.evaluate(() => (window as any).meta2d.store.active[0].widget)
+  expect(widget.options).toEqual(data.options)
+  expect(widget.value).toBe('a')
+  await expect(success).toBeHidden()
+  // Applying the same valid data also gives feedback, even if no value changes.
+  await apply.click()
+  await expect(success).toBeVisible()
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  await page.reload()
+  await expect(page.locator('[data-widget-kind="select"]')).toContainText('选项B')
+})

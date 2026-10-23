@@ -1,0 +1,4 @@
+BIM architecture and structural sample outputs
+Source: https://github.com/studio-public-demos/bim-cloud-pipeline-showcase
+Project license: MIT
+Sample data attribution: buildingSMART Sample-Test-Files

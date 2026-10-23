@@ -1,0 +1,98 @@
+import { test, expect, type Page } from './fixtures'
+
+async function fourPages(page: Page) {
+  await page.goto('/')
+  await page.locator('.page-tabs').getByRole('button', { name: '新增画布', exact: true }).click()
+  await page.locator('.page-tabs').getByRole('button', { name: '新增画布', exact: true }).click()
+  await expect(page.locator('.page-row')).toHaveCount(4)
+}
+const batchDelete = (page: Page) => page.getByRole('button', { name: '删除选中画布', exact: true })
+
+test('批量删除可取消，删除非当前画布不影响当前内容并持久化', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await fourPages(page)
+  await page.getByRole('button', { name: '组件面板', exact: true }).click()
+  await page.getByRole('button', { name: '添加矩形', exact: true }).click()
+  await page.getByRole('button', { name: '画布面板', exact: true }).click()
+  await page.getByRole('button', { name: '多选', exact: true }).click()
+  await expect(batchDelete(page)).toBeDisabled()
+  await page.getByRole('checkbox', { name: '选择画布 设备总览', exact: true }).check()
+  await page.getByRole('checkbox', { name: '选择画布 空白画布', exact: true }).check()
+  await expect(page.getByRole('checkbox', { name: '全选', exact: true })).toHaveAttribute(
+    'aria-checked',
+    'mixed',
+  )
+  await expect(page.locator('.page-tabs button.active')).toContainText('画布 4')
+  await expect(page.locator('.page-batch-actions')).toContainText('已选 2 张')
+  await batchDelete(page).click()
+  await expect(page.locator('.page-delete-confirm')).toContainText('01 · 设备总览')
+  await expect(page.locator('.page-delete-confirm')).toContainText('02 · 空白画布')
+  await page.locator('.n-dialog').getByRole('button', { name: '取消', exact: true }).click()
+  await expect(page.locator('.page-row')).toHaveCount(4)
+  await expect(page.locator('.page-batch-actions')).toContainText('已选 2 张')
+  await batchDelete(page).click()
+  await page.getByRole('button', { name: '确认删除', exact: true }).click()
+  await expect(page.locator('.page-row')).toHaveCount(2)
+  await expect(page.locator('.page-tabs button.active')).toContainText('画布 4')
+  await expect(page.locator('.statusbar')).toContainText('1 个图形')
+  await expect(page.locator('.page-batch-actions')).toContainText('已选 0 张')
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('xutu-studio.project.v1')!),
+  )
+  expect(saved.pages.map((p: any) => [p.name, p.data.pens.length])).toEqual([
+    ['画布 3', 0],
+    ['画布 4', 1],
+  ])
+  await page.reload()
+  await expect(page.locator('.page-tabs button.active')).toContainText('画布 4')
+  await expect(page.locator('.statusbar')).toContainText('1 个图形')
+  await page.getByRole('button', { name: '画布面板', exact: true }).click()
+  await expect(page.locator('.page-row')).toHaveCount(2)
+  await page.getByRole('button', { name: '多选', exact: true }).click()
+  await page.getByRole('checkbox', { name: '选择画布 画布 3', exact: true }).check()
+  await page.getByRole('button', { name: '预览', exact: true }).click()
+  await expect(page.locator('.page-checkbox')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '多选', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: '返回编辑', exact: true }).click()
+  await page.getByRole('button', { name: '多选', exact: true }).click()
+  await expect(page.locator('.page-batch-actions')).toContainText('已选 0 张')
+  expect(errors).toEqual([])
+})
+
+test('全选可取消选择，按 ID 删除同名和当前画布，最后一张受保护', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await fourPages(page)
+  await page.getByRole('textbox', { name: '画布名称', exact: true }).fill('同名画布')
+  await page.locator('.brand').click()
+  await page.locator('.page-tabs').getByRole('button', { name: '画布 3', exact: true }).click()
+  await page.getByRole('textbox', { name: '画布名称', exact: true }).fill('同名画布')
+  await page.locator('.brand').click()
+  await page.getByRole('button', { name: '多选', exact: true }).click()
+  const all = page.getByRole('checkbox', { name: '全选', exact: true })
+  await all.check()
+  await expect(page.locator('.page-list').getByRole('checkbox', { checked: true })).toHaveCount(4)
+  await expect(batchDelete(page)).toBeDisabled()
+  await expect(page.locator('.page-batch-actions')).toContainText('至少保留一张画布')
+  await all.uncheck()
+  await expect(page.locator('.page-batch-actions')).toContainText('已选 0 张')
+  await all.check()
+  await page.getByRole('checkbox', { name: '选择画布 设备总览', exact: true }).uncheck()
+  await expect(batchDelete(page)).toBeEnabled()
+  await batchDelete(page).click()
+  await expect(page.locator('.page-delete-confirm')).toContainText('03 · 同名画布')
+  await expect(page.locator('.page-delete-confirm')).toContainText('04 · 同名画布')
+  await page.getByRole('button', { name: '确认删除', exact: true }).click()
+  await expect(page.locator('.page-row')).toHaveCount(1)
+  await expect(page.locator('.page-tabs button.active')).toContainText('设备总览')
+  await expect(page.locator('.statusbar')).toContainText('26 个图形')
+  await expect(batchDelete(page)).toBeDisabled()
+  await page.getByRole('button', { name: '完成', exact: true }).click()
+  await expect(page.getByRole('button', { name: '多选', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '删除画布 设备总览', exact: true })).toBeDisabled()
+  await page.reload()
+  await expect(page.locator('.page-tabs button.active')).toContainText('设备总览')
+  await expect(page.locator('.statusbar')).toContainText('26 个图形')
+  expect(errors).toEqual([])
+})
