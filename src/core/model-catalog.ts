@@ -1,4 +1,5 @@
 export const modelKinds = [
+  'park',
   'building',
   'city',
   'tower',
@@ -22,6 +23,13 @@ export const modelCatalog: {
   description: string
   color: string
 }[] = [
+  {
+    kind: 'park',
+    name: '智慧软件园',
+    category: '建筑园区',
+    description: '软件园实景模型、半透明科研楼与科技园区底座',
+    color: '#55dce5',
+  },
   {
     kind: 'building',
     name: '楼宇建筑',

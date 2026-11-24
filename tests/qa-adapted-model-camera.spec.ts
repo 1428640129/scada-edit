@@ -39,11 +39,12 @@ test('所有模型在横屏、竖屏及三个视角下边界完整，自动旋�
   }
 })
 
-test('商务高楼实际资源在编辑、预览和调整宽高后均有完整楼顶和底座', async ({ page }) => {
+for (const [kind, label] of [['tower', '商务高楼'], ['park', '智慧软件园']] as const) {
+test(`${label}实际资源在编辑、预览和调整宽高后均有完整楼顶和底座`, async ({ page }) => {
   test.setTimeout(90_000)
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
-  const widget = createWidget('model3d', '商务高楼')
-  widget.model = { kind: 'tower', view: 'perspective', autoRotate: false, showGrid: false }
+  const widget = createWidget('model3d', label)
+  widget.model = { kind, view: 'perspective', autoRotate: false, showGrid: false }
   await page.addInitScript(widget => {
     localStorage.setItem('xutu-studio.project.v1', JSON.stringify({ schema: 'xutu-studio', version: 1,
       id: 'fit-test', name: '模型取景', activePageId: 'main', pages: [{ id: 'main', name: '模型画布', data: {
@@ -55,6 +56,7 @@ test('商务高楼实际资源在编辑、预览和调整宽高后均有完整�
   await page.goto('/')
   const viewer = page.locator('.model-viewer'), canvas = page.getByTestId('model-renderer').locator('canvas')
   await expect(viewer).toHaveAttribute('data-ready', 'true')
+  await expect(viewer).toHaveAttribute('data-model-source', 'asset')
   // A solid test-only background makes cut-off geometry detectable independently of the viewer gradient.
   const backdrop = await page.addStyleTag({ content: '.model-viewer { background: rgb(255, 0, 255) !important; border-radius: 0 !important }' })
   async function check() {
@@ -111,6 +113,7 @@ test('商务高楼实际资源在编辑、预览和调整宽高后均有完整�
     const m = (window as any).meta2d, pen = m.store.data.pens[0]
     m.setValue({ id: pen.id, width: 640, height: 420, widget: { ...pen.widget, model: { ...pen.widget.model, view: 'perspective' } } }, { history: false, doEvent: true }); m.render()
   })
-  await canvas.screenshot({ path: test.info().outputPath('tower-complete.png') })
+  await canvas.screenshot({ path: test.info().outputPath(`${kind}-complete.png`) })
   expect(errors).toEqual([])
 })
+}

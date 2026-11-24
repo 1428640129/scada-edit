@@ -6,7 +6,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: process.env.STUDIO_BASE_URL ?? 'http://localhost:8892',
+    baseURL: process.env.STUDIO_BASE_URL ?? 'http://localhost:8891',
     channel: 'chrome',
     viewport: { width: 1440, height: 900 },
     headless: true,

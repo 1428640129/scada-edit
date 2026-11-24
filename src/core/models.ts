@@ -17,6 +17,7 @@ export const modelSymbols: SymbolDefinition[] = modelCatalog.map((model) => ({
     disableInput: true,
     widget: {
       ...createWidget('model3d', model.name),
+      theme: model.kind === 'park' ? 'dark' : 'canvas',
       color: model.color,
       model: createModelSettings(model.kind),
     },

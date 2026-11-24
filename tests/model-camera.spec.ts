@@ -62,7 +62,9 @@ test('商务高楼实际资源在编辑、预览和调整宽高后均有完整�
       const c = el as HTMLCanvasElement
       return Math.abs(c.width / c.height - c.clientWidth / c.clientHeight)
     })).toBeLessThan(.02)
+    const hidden = await page.addStyleTag({ content: '.model-viewer button { visibility: hidden !important }' })
     const screenshot = await canvas.screenshot()
+    await hidden.evaluate(el => el.parentNode?.removeChild(el))
     const pixels = await page.evaluate(async source => {
       const image = new Image(); image.src = source; await image.decode()
       const sample = document.createElement('canvas'); sample.width = image.width; sample.height = image.height

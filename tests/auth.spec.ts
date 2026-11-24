@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 const authKey = 'scada-studio.auth.v1'
 const projectKey = 'xutu-studio.project.v1'
-const loginUrl = 'http://192.168.0.28:5666/auth/login'
+const loginUrl = 'http://192.168.0.28:8890/auth/login'
 const info = { code: 200, data: { user: { userName: 'tester', nickName: '测试账号' } } }
 
 async function mockLogin(page: Page) {
@@ -281,7 +281,19 @@ test('退出保存当前设计，终止续期；迟到的刷新结果不能恢�
   await editor(page)
   await page.locator('.page-tabs').getByRole('button', { name: '空白画布', exact: true }).click()
   await page.getByRole('button', { name: '添加矩形', exact: true }).click()
+  const point = await page.evaluate(() => {
+    const editor = (window as any).meta2d
+    const rect = editor.store.active[0].calculative.worldRect
+    const bounds = editor.canvas.externalElements.getBoundingClientRect()
+    return {
+      x: bounds.left + (editor.store.data.x || 0) + rect.x + rect.width / 2,
+      y: bounds.top + (editor.store.data.y || 0) + rect.y + rect.height / 2,
+    }
+  })
+  await page.mouse.dblclick(point.x, point.y)
   await page.getByRole('textbox', { name: '显示文本', exact: true }).fill('退出前编辑')
+  await page.keyboard.press('Escape')
+  await page.locator('.n-dialog').getByRole('button', { name: '确认关闭', exact: true }).click()
   const refreshing = refresh(page)
   await expect.poll(() => refreshRequested).toBe(true)
   const avatar = page.getByRole('button', { name: '用户菜单', exact: true })
@@ -409,6 +421,6 @@ test('并发 401 只清理和跳转一次，断开 MQTT 且保留画布', async 
   expect(visits).toHaveLength(0)
   expect(cleanup).toEqual([{ status: 'disconnected', token: '' }])
   const storage = await page.context().storageState()
-  const origin = storage.origins.find((item) => item.origin === 'http://localhost:8892')
+  const origin = storage.origins.find((item) => item.origin === 'http://localhost:8891')
   expect(origin?.localStorage.some((item) => item.name === projectKey)).toBe(true)
 })

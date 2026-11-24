@@ -26,6 +26,7 @@ interface Surface {
 }
 
 export function createModelGeometry(kind: ModelKind, color: string, dark: boolean): Group {
+  if (kind === 'park') kind = 'campus'
   const root = new Group()
   const materials = new Map<string, MeshStandardMaterial>()
   const palette = {
@@ -821,12 +822,12 @@ export function createModelGeometry(kind: ModelKind, color: string, dark: boolea
 }
 
 export function disposeModelGeometry(root: Group) {
-  if (root.userData.cachedAsset) return
   const geometries = new Set<BufferGeometry>()
   const materials = new Set<Material>()
   root.traverse((object) => {
     const drawable = object as Mesh
-    if (drawable.geometry) geometries.add(drawable.geometry)
+    // Loaded source geometry belongs to the asset cache; cloned materials and overlays belong to this instance.
+    if (drawable.geometry && !drawable.userData.sharedGeometry) geometries.add(drawable.geometry)
     if (drawable.material) {
       const list = Array.isArray(drawable.material) ? drawable.material : [drawable.material]
       list.forEach((item) => materials.add(item))
@@ -834,4 +835,5 @@ export function disposeModelGeometry(root: Group) {
   })
   geometries.forEach((geometry) => geometry.dispose())
   materials.forEach((item) => item.dispose())
+  root.userData.ownedTextures?.forEach((texture: { dispose: () => void }) => texture.dispose())
 }

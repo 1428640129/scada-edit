@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vue-tsc --noEmit && vite build",
     "type-check": "vue-tsc --noEmit",
-    "preview": "vite preview --host 0.0.0.0 --port 8892 --strictPort",
+    "preview": "vite preview --host 0.0.0.0 --port 8891 --strictPort",
     "test:e2e": "playwright test"
   },
   "dependencies": {

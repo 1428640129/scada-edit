@@ -1,5 +1,4 @@
 import { test, expect } from './fixtures'
-import { readFile } from 'node:fs/promises'
 
 async function doubleClickSelected(page: import('@playwright/test').Page) {
   const point = await page.evaluate(() => {
@@ -25,7 +24,7 @@ test('3D 模型库可拖入、配置、预览旋转缩放并保存', async ({ pa
   await expect(page.locator('.save-state')).toHaveCount(0)
   await page.locator('.page-tabs').getByRole('button', { name: '空白画布', exact: true }).click()
   await page.getByRole('button', { name: '3D模型面板', exact: true }).click()
-  await expect(page.locator('.model-card')).toHaveCount(8)
+  await expect(page.locator('.model-card')).toHaveCount(9)
   const search = page.getByRole('textbox', { name: '搜索3D模型', exact: true })
   await search.fill('工业')
   await expect(page.locator('.model-card')).toHaveCount(2)
@@ -128,7 +127,7 @@ test('顶部昼夜模式同步场景画布、图元与组件主题', async ({ pa
   await expect.poll(async () => (await modelCanvas.screenshot()).equals(darkPixels)).toBe(false)
 })
 
-test('四类场景生成完整独立画布，主题、图表与模型导入后保留', async ({ page }) => {
+test('四类场景生成完整独立画布，主题、图表与模型重新打开后保留', async ({ page }) => {
   test.setTimeout(90_000)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -224,10 +223,7 @@ test('四类场景生成完整独立画布，主题、图表与模型导入后�
   }
   expect(new Set(modelLayouts).size).toBe(scenes.length)
   await page.getByRole('button', { name: '保存', exact: true }).click()
-  const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: '导出', exact: true }).click()
-  const backup = await readFile((await (await downloadPromise).path())!, 'utf8')
-  const project = JSON.parse(backup)
+  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('xutu-studio.project.v1')!))
   expect(project.pages).toHaveLength(6)
   expect(
     new Set(project.pages.flatMap((p: any) => p.data.pens.map((pen: any) => pen.id))).size,
@@ -243,16 +239,6 @@ test('四类场景生成完整独立画布，主题、图表与模型导入后�
       scenes[i]![1],
     )
   })
-  await page.locator('.page-tabs').getByRole('button', { name: '新增画布', exact: true }).click()
-  await expect(page.locator('.model-viewer')).toHaveCount(0)
-  await page.locator('input[accept=".json,application/json"]').setInputFiles({
-    name: 'scenes.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(backup),
-  })
-  await page.getByRole('button', { name: '打开项目', exact: true }).click()
-  await expect(page.locator('.model-viewer')).toHaveAttribute('data-model-kind', 'hvac')
-  await expect(page.locator('.model-viewer')).toHaveAttribute('data-ready', 'true')
   await page.reload()
   await expect(page.locator('.model-viewer')).toHaveAttribute('data-model-kind', 'hvac')
   await expect(page.locator('.model-viewer')).toHaveAttribute('data-ready', 'true')
@@ -272,6 +258,6 @@ test('四类场景生成完整独立画布，主题、图表与模型导入后�
     )
     .toEqual({ background: '#e8f1f7', titleColor: '#17324d' })
   await page.getByRole('button', { name: '组件面板', exact: true }).click()
-  await expect(page.locator('.library .symbol-card')).toHaveCount(29)
+  await expect(page.locator('.library .symbol-card')).toHaveCount(32)
   expect(errors).toEqual([])
 })

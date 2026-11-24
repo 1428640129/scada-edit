@@ -99,7 +99,7 @@ export function clearSession() {
 export function loginAddress() {
   const configured = runtimeSettings().loginUrl
   const url = new URL(
-    typeof configured === 'string' ? configured : 'http://192.168.0.28:5666/auth/login',
+    typeof configured === 'string' ? configured : 'http://192.168.0.28:8890/auth/login',
     location.origin,
   )
   if (

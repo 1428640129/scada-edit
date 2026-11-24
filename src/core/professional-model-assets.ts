@@ -9,14 +9,17 @@ import {
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { ModelKind } from './model-catalog'
+import { addArchitecturalEdges } from './model-presentation'
 
 const loader = new GLTFLoader()
 const sourceCache = new Map<string, Promise<Group>>()
 
-const URBAN_ASSET = '/models/urban-apartments/urban-apartments.gltf'
-const FACTORY_ASSET = '/models/factory-facade/factory-facade.gltf'
-const BIM_ARCHITECTURE_ASSET = '/models/bim-sample/architecture.glb'
-const BIM_STRUCTURE_ASSET = '/models/bim-sample/structural.glb'
+const assetBase = `${import.meta.env.BASE_URL}models/`
+const URBAN_ASSET = `${assetBase}urban-apartments/urban-apartments.gltf`
+const FACTORY_ASSET = `${assetBase}factory-facade/factory-facade.gltf`
+const BIM_ARCHITECTURE_ASSET = `${assetBase}bim-sample/architecture.glb`
+const BIM_STRUCTURE_ASSET = `${assetBase}bim-sample/structural.glb`
+const PARK_ASSET = `${assetBase}software-park/software-park.glb`
 
 interface BuildingOptions {
   widthModules: number
@@ -28,7 +31,10 @@ interface BuildingOptions {
 function loadSource(url: string) {
   let promise = sourceCache.get(url)
   if (!promise) {
-    promise = loader.loadAsync(url).then((gltf) => gltf.scene)
+    promise = loader.loadAsync(url).then((gltf) => gltf.scene).catch(error => {
+      sourceCache.delete(url)
+      throw error
+    })
     sourceCache.set(url, promise)
   }
   return promise
@@ -38,6 +44,7 @@ function prepareObject(object: Object3D, digital = false) {
   object.traverse((child) => {
     const mesh = child as Mesh
     if (!mesh.isMesh) return
+    mesh.userData.sharedGeometry = true
     mesh.castShadow = true
     mesh.receiveShadow = true
     const source = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
@@ -50,22 +57,22 @@ function prepareObject(object: Object3D, digital = false) {
       material.map = null
       material.color.set(
         isGlass
-          ? digital ? '#7de7ff' : '#4ec5ef'
+          ? digital ? '#73c5d6' : '#73a9b9'
           : isFrame
-            ? digital ? '#36d9ff' : '#3a91bb'
+            ? digital ? '#74bec9' : '#7896a3'
             : isFacade
-              ? digital ? '#123a55' : '#24465c'
-              : digital ? '#1d5775' : '#31566c',
+              ? digital ? '#426e82' : '#668798'
+              : digital ? '#507d8d' : '#7896a3',
       )
       material.emissive.set(
-        isGlass ? '#008fc7' : isFrame ? '#004b70' : digital ? '#002f49' : '#001824',
+        isGlass ? '#0a3540' : isFrame ? '#0b2a34' : '#0b2a35',
       )
-      material.emissiveIntensity = isGlass ? (digital ? 1.35 : 0.82) : isFrame ? 0.42 : 0.16
-      material.metalness = isGlass ? 0.62 : isFrame ? 0.72 : 0.46
-      material.roughness = isGlass ? 0.14 : isFrame ? 0.24 : 0.42
+      material.emissiveIntensity = digital ? 0.3 : 0.18
+      material.metalness = 0.04
+      material.roughness = isGlass ? 0.72 : 0.76
       if (isGlass) {
         material.transparent = true
-        material.opacity = digital ? 0.78 : 0.68
+        material.opacity = digital ? 0.42 : 0.32
         material.depthWrite = false
       }
       return material
@@ -161,7 +168,7 @@ function buildUrbanBuilding(source: Group, options: BuildingOptions) {
     }
   }
 
-  const roofColor = options.digital ? '#08263a' : '#59616a'
+  const roofColor = options.digital ? '#315d71' : '#567685'
   box(
     building,
     [width + 0.18, 0.28, depth + 0.18],
@@ -197,21 +204,87 @@ function addUrbanBuilding(
 
 function ground(target: Group, width: number, depth: number, dark: boolean, digital = false) {
   box(target, [width, 0.36, depth], [0, -0.28, 0], {
-    color: digital ? '#041827' : dark ? '#0d2332' : '#17384a',
-    metalness: digital ? 0.58 : 0.42,
-    roughness: digital ? 0.3 : 0.48,
-    emissive: digital ? '#043853' : '#061b28',
+    color: dark ? '#0b2028' : '#29434e',
+    metalness: 0.06,
+    roughness: 0.94,
+    emissive: '#06151a',
   })
   const frame = {
-    color: digital ? '#48dcff' : '#2698c4',
-    emissive: digital ? '#16cfff' : '#087aa5',
-    metalness: 0.62,
-    roughness: 0.22,
+    color: digital ? '#56d6df' : '#39a8b4',
+    emissive: '#07404c',
+    metalness: 0.12,
+    roughness: 0.72,
   }
   box(target, [width, 0.055, 0.075], [0, -0.07, depth / 2], frame)
   box(target, [width, 0.055, 0.075], [0, -0.07, -depth / 2], frame)
   box(target, [0.075, 0.055, depth], [width / 2, -0.07, 0], frame)
   box(target, [0.075, 0.055, depth], [-width / 2, -0.07, 0], frame)
+  target.userData.groundBounds = new Box3(
+    new Vector3(-width / 2, -0.46, -depth / 2), new Vector3(width / 2, -0.06, depth / 2),
+  )
+}
+
+/** Reuse the delivered park geometry; all palette changes stay local to each viewer. */
+async function createSoftwarePark(dark: boolean) {
+  const root = (await loadSource(PARK_ASSET)).clone(true)
+  root.updateMatrixWorld(true)
+  const bounds = new Box3().setFromObject(root)
+  const size = bounds.getSize(new Vector3())
+  const center = bounds.getCenter(new Vector3())
+  const ground = root.getObjectByName('地面')
+  const groundBounds = ground ? new Box3().setFromObject(ground) : bounds
+  const scale = 30 / Math.max(size.x, size.z, 0.001)
+  root.scale.multiplyScalar(scale)
+  root.position.set(-center.x * scale, -groundBounds.max.y * scale, -center.z * scale)
+  root.traverse(object => {
+    object.visible = true
+    const mesh = object as Mesh
+    if (!mesh.isMesh) return
+    mesh.userData.sharedGeometry = true
+    // GLTFLoader splits multi-material nodes into child meshes; inspect the owning node as well.
+    const isFloor = /^[AB]\d+(?:_|$)/.test(mesh.name) || /^[AB]\d+$/.test(mesh.parent?.name ?? '')
+    const isBasement = /负[一二]/.test(mesh.name) || /负[一二]/.test(mesh.parent?.name ?? '')
+    mesh.userData.skipArchitecturalEdges = !isFloor
+    mesh.castShadow = isFloor
+    mesh.receiveShadow = !isFloor
+    const original = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    const materials = original.map(entry => {
+      const material = entry.clone() as MeshStandardMaterial
+      // Exported names may carry Blender's .001 suffix.
+      const name = material.name.replace(/\.\d+$/, '')
+      const facade = isFloor && name === 'M_24___Default'
+      material.metalness = 0.04
+      material.roughness = facade ? 0.48 : 0.8
+      if (isFloor || isBasement) {
+        material.color.set(facade ? '#285d75' : name === 'M_22___Default' ? '#607c8b' : '#b0c3cc')
+        material.emissive.set(facade ? '#041722' : '#071820')
+        material.emissiveIntensity = 0.08
+        // Solid slabs and roofs occlude hidden floors. Making every surface transparent
+        // accumulates distant edges into the white haze seen in the previous presentation.
+        material.transparent = facade
+        material.opacity = facade ? 0.9 : 1
+        material.depthWrite = !facade
+      } else {
+        const green = name === 'M_19___Default' || name.startsWith('grass')
+        material.color.set(green ? '#527b39' : name === 'M_20___Default' ? '#0b1e29' : dark ? '#3e5660' : '#58727c')
+        material.emissive.set(green ? '#04120f' : '#030d11')
+        material.emissiveIntensity = 0.05
+        material.metalness = 0
+        material.roughness = 0.98
+      }
+      return material
+    })
+    mesh.material = Array.isArray(mesh.material) ? materials : materials[0]!
+  })
+  // Match the reference's basement cutaway without changing the source asset.
+  for (const name of ['负一', '负二']) {
+    const basement = root.getObjectByName(name)
+    if (basement) basement.position.y -= 1.28 / scale
+  }
+  root.updateMatrixWorld(true)
+  root.userData.groundBounds = ground ? new Box3().setFromObject(ground) : new Box3().setFromObject(root)
+  addArchitecturalEdges(root)
+  return root
 }
 
 async function createUrbanModel(kind: ModelKind, dark: boolean) {
@@ -253,7 +326,6 @@ async function createUrbanModel(kind: ModelKind, dark: boolean) {
     addUrbanBuilding(root, source, { widthModules: 4, depthModules: 3, floors: 1, digital: true }, [0, 0, 0])
     addUrbanBuilding(root, source, { widthModules: 3, depthModules: 2, floors: 8, digital: true }, [-1.5, 3, -0.8])
   }
-  root.userData.cachedAsset = true
   return root
 }
 
@@ -286,7 +358,6 @@ function buildFactory(source: Group, dark: boolean) {
     metalness: 0.28,
     roughness: 0.56,
   })
-  root.userData.cachedAsset = true
   return root
 }
 
@@ -300,7 +371,6 @@ function normalizeModel(source: Group, targetSize = 14) {
   const scaledBounds = new Box3().setFromObject(root)
   const center = scaledBounds.getCenter(new Vector3())
   root.position.set(-center.x, -scaledBounds.min.y, -center.z)
-  root.userData.cachedAsset = true
   return root
 }
 
@@ -315,14 +385,15 @@ async function createBimModel() {
   structureModel.position.x += 7.5
   architectureModel.position.x -= 3.2
   root.add(architectureModel, structureModel)
-  root.userData.cachedAsset = true
   return root
 }
 
 export async function createProfessionalModelGeometry(kind: ModelKind, dark: boolean) {
-  if (['building', 'city', 'tower', 'campus', 'twin'].includes(kind))
-    return createUrbanModel(kind, dark)
-  if (kind === 'factory') return buildFactory(await loadSource(FACTORY_ASSET), dark)
-  if (kind === 'bim') return createBimModel()
-  return null
+  if (kind === 'park') return createSoftwarePark(dark)
+  const model = ['building', 'city', 'tower', 'campus', 'twin'].includes(kind)
+    ? await createUrbanModel(kind, dark)
+    : kind === 'factory' ? buildFactory(await loadSource(FACTORY_ASSET), dark)
+    : kind === 'bim' ? await createBimModel() : null
+  if (model) addArchitecturalEdges(model, kind === 'twin')
+  return model
 }

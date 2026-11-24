@@ -35,6 +35,7 @@ test('专业 3D 模型具有有效像素、材质层次和完整构图', async (
   const viewer = page.locator('.model-viewer')
   const canvas = page.getByTestId('model-renderer').locator('canvas')
   for (const [label, kind] of [
+    ['智慧软件园', 'park'],
     ['楼宇建筑', 'building'],
     ['城市建筑群', 'city'],
     ['商务高楼', 'tower'],
@@ -47,6 +48,7 @@ test('专业 3D 模型具有有效像素、材质层次和完整构图', async (
     await page.getByRole('button', { name: '添加3D模型 ' + label, exact: true }).click()
     await expect(viewer).toHaveAttribute('data-model-kind', kind)
     await expect(viewer).toHaveAttribute('data-ready', 'true')
+    await expect(viewer).toHaveAttribute('data-model-source', kind === 'hvac' ? 'procedural' : 'asset')
     await expect(page.locator('.model-error')).toHaveCount(0)
 
     const screenshot = await canvas.screenshot()

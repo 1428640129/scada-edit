@@ -22,10 +22,10 @@ test('5668 后台选择其他租户后，缓存 admin 项目不会覆盖编辑�
     if (path === '/scada/list') return ok({ rows: [{ projectId: 'admin-project', projectPageId: 'admin-page' }], total: 1 })
     if (path === '/system/menu/getRouters') return ok([
       { name: 'Iot', path: '/iot', component: 'Layout', meta: { title: '物联管理' }, children: [{ name: 'Protocol', path: 'protocol', component: 'iot/protocol/index', meta: { title: '协议' }, children: [] }] },
-      { name: 'ScadaEditor', path: '/scadaEditor', component: 'Layout', meta: { title: '可视化管理' }, children: [{ name: 'EditorEntry', path: 'http://localhost:8892', component: 'Link', meta: { title: '进入编辑器', link: 'http://localhost:8892' }, children: [] }] },
+      { name: 'ScadaEditor', path: '/scadaEditor', component: 'Layout', meta: { title: '可视化管理' }, children: [{ name: 'EditorEntry', path: 'http://localhost:8891', component: 'Link', meta: { title: '进入编辑器', link: 'http://localhost:8891' }, children: [] }] },
     ])
-    if (path === '/system/menu/list') return ok([{ menuId: '1000', menuName: '可视化管理', path: 'scadaEditor', children: [{ menuId: '1001', parentId: '1000', menuName: '进入编辑器', path: 'http://localhost:8892', orderNum: 1 }, { menuId: '1002', parentId: '1000', menuName: '进入发布页面', path: 'http://localhost:8893', orderNum: 2 }] }])
-    if (path === '/system/menu/1001') return ok({ menuId: '1001', parentId: '1000', menuName: '进入编辑器', path: 'http://localhost:8892', orderNum: 1 })
+    if (path === '/system/menu/list') return ok([{ menuId: '1000', menuName: '可视化管理', path: 'scadaEditor', children: [{ menuId: '1001', parentId: '1000', menuName: '进入编辑器', path: 'http://localhost:8891', orderNum: 1 }, { menuId: '1002', parentId: '1000', menuName: '进入发布页面', path: 'http://localhost:8893', orderNum: 2 }] }])
+    if (path === '/system/menu/1001') return ok({ menuId: '1001', parentId: '1000', menuName: '进入编辑器', path: 'http://localhost:8891', orderNum: 1 })
     if (path.endsWith('/list')) return route.fulfill({ json: { code: 200, rows: [], total: 0 } })
     return ok([])
   })

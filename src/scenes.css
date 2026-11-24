@@ -30,10 +30,22 @@
   min-height: 0;
   overflow: hidden;
   border-radius: 5px;
-  background: radial-gradient(ellipse at 50% 40%, #e8f7fb, #b9d8e4 72%);
+  background: radial-gradient(ellipse at 50% 45%, #d9edf0, #a9c8d2 78%);
 }
 .widget-dark .model-viewer {
-  background: radial-gradient(ellipse at 50% 42%, #102f44, #050e17 72%);
+  background: radial-gradient(ellipse at 50% 54%, #071923, #030d14 78%);
+}
+.model-load-status {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border: 1px solid #39889955;
+  border-radius: 3px;
+  background: #0a222cdd;
+  color: #a3dce2;
+  font-size: 11px;
+  pointer-events: none;
 }
 .model-renderer {
   width: 100%;

@@ -37,7 +37,7 @@ async function setup(page:Page) {
       if(state.hold)await state.hold
       if(state.fail)return route.fulfill({json:{code:500,msg:'发布地址读取失败'}})
       return ok([{menuId:'1000',menuName:'可视化管理',path:'scadaEditor',children:[
-        {menuId:'1001',parentId:'1000',menuName:'进入编辑器',path:'http://localhost:8892',orderNum:1},
+        {menuId:'1001',parentId:'1000',menuName:'进入编辑器',path:'http://localhost:8891',orderNum:1},
         {menuId:'1002',parentId:'1000',menuName:'进入发布页面',path:publish,orderNum:2}
       ]}])
     }

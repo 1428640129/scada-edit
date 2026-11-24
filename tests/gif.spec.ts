@@ -86,7 +86,7 @@ test('已保存的 GIF 在编辑、预览和重新打开后持续播放', async 
 })
 
 test('跨域 GIF 带查询参数可播放，并保持图层遮挡、变换与显隐', async ({ page }) => {
-  const source = 'http://127.0.0.1:8892/material-test/pump.GIF?version=1'
+  const source = 'http://127.0.0.1:8891/material-test/pump.GIF?version=1'
   await page.route('**/material-test/pump.GIF?**', (route) =>
     route.fulfill({ contentType: 'image/gif', body: gif }),
   )

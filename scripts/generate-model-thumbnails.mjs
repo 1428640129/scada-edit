@@ -39,7 +39,8 @@ const server = await createServer({
         const model = modelCatalog.find(item => item.kind === kind)
         if (!model) throw new Error('Unknown model: ' + kind)
         createApp({ render: () => h(ModelWidget, {
-          config: { ...createWidget('model3d', model.name), color: model.color, model: createModelSettings(model.kind) },
+          config: { ...createWidget('model3d', model.name), color: model.color,
+            model: { ...createModelSettings(model.kind), showGrid: false } },
           dark: true, preview: false,
         }) }).mount('#app')
       `

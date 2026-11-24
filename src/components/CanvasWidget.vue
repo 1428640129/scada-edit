@@ -40,6 +40,7 @@ const props = defineProps<{
   binding?: PointBinding
   dark: boolean
   preview: boolean
+  renderScale?: number
   fontSize: number
   id: string
 }>()
@@ -212,7 +213,7 @@ function switchChanged(next: boolean) {
       <MenuWidget v-if="config.kind === 'menu'" :config="config" :preview="preview" :navigation="navigation" @navigate="emit('navigate', $event)" />
       <VideoWidget v-else-if="config.kind === 'video'" :config="config" :preview="preview" />
       <template v-else-if="config.kind === 'model3d'">
-        <ModelWidget :config="config" :dark="dark" :preview="preview" />
+        <ModelWidget :config="config" :dark="dark" :preview="preview" :render-scale="renderScale" />
       </template>
       <template v-else-if="config.kind === 'chart'">
         <div class="widget-heading">{{ config.title }}</div>

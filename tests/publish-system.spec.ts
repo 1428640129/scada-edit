@@ -82,10 +82,10 @@ test('登录先经后台验证再显示指定已发布页面，长整数ID不丢
   await expect(child.locator('header')).toHaveCount(0)
   await expect(child.getByRole('button',{name:'系统账号菜单',exact:true})).toHaveCount(0)
   await expect(child.locator('.studio-shell')).toHaveCount(0)
-  expect(b.calls.filter(c=>c.port==='8892'&&!['/auth/code','/scada/getProjectAllTenant'].includes(c.path)).every(c=>c.token==='published-session')).toBe(true)
+  expect(b.calls.filter(c=>c.port==='8891'&&!['/auth/code','/scada/getProjectAllTenant'].includes(c.path)).every(c=>c.token==='published-session')).toBe(true)
   expect(b.calls.some(c=>c.path==='/projectPage/'+Q)).toBe(true)
   expect(b.calls.find(c=>c.path==='/auth/login')!.body).toMatchObject({username:'tester',password:'test-password',grantType:'password'})
-  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8892/preview'))!
+  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8891/preview'))!
   expect(frame.url()).not.toContain('token=')
   expect(frame.url()).toContain('projectPageId='+Q)
   for(const size of [{width:1366,height:768},{width:2560,height:1080}]) {
@@ -103,7 +103,7 @@ for(const admin of [false,true]) test((admin?'管理员':'普通账号')+'登录
   const b=await backend(page,admin)
   await page.goto(host);await login(page);await runtime(page)
   expect(b.calls.some(c=>c.port==='8893'&&c.path===(admin?'/scada/list':'/scada/getCurrentTenantProject'))).toBe(true)
-  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8892/preview'))!
+  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8891/preview'))!
   expect(new URL(frame.url()).searchParams.get('projectId')).toBe(P)
   expect(new URL(frame.url()).searchParams.get('projectPageId')).toBe(Q)
 })
@@ -124,7 +124,7 @@ test('密码错误不能进入运行页面，登录后也不能读取未发布�
 test('运行会话续期同步发布系统且不重建iframe，过期返回宿主登录后可回原页面',async({page})=>{
   const b=await backend(page)
   await page.goto(url);await login(page);await runtime(page)
-  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8892/preview'))!
+  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8891/preview'))!
   const original=await page.locator('iframe').getAttribute('src')
   await frame.evaluate(async()=>{
     const path='/src/stores/auth.ts';const {useAuthStore}=await import(/* @vite-ignore */path)
@@ -164,7 +164,7 @@ test('画布内菜单切页同步系统地址，发布系统刷新后保留当�
   await child.getByRole('button',{name:'设备页',exact:true}).click()
   await expect.poll(()=>new URL(page.url()).searchParams.get('projectPageId')).toBe(R)
   await page.reload();await runtime(page)
-  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8892/preview'))!
+  const frame=page.frames().find(f=>f.url().startsWith('http://localhost:8891/preview'))!
   expect(new URL(frame.url()).searchParams.get('projectPageId')).toBe(R)
 })
 
@@ -181,9 +181,9 @@ test('编辑器查看页面一次点击直接全屏，发布端仍独立登录�
   })
   b.state.valid.add('editor-session')
   await page.addInitScript(() => {
-    if (location.port === '8892') sessionStorage.setItem('scada-studio.auth.v1', JSON.stringify({ token: 'editor-session' }))
+    if (location.port === '8891') sessionStorage.setItem('scada-studio.auth.v1', JSON.stringify({ token: 'editor-session' }))
   })
-  await page.goto('http://localhost:8892/?projectId='+P+'&projectPageId='+Q)
+  await page.goto('http://localhost:8891/?projectId='+P+'&projectPageId='+Q)
   const link = page.getByRole('button', {name:'查看页面',exact:true})
   await expect(link).toBeVisible()
   const before = await page.evaluate(() => (window as any).meta2d.getPenRect((window as any).meta2d.store.pens.title))
@@ -204,7 +204,7 @@ test('编辑器查看页面一次点击直接全屏，发布端仍独立登录�
   const box = await page.locator('iframe[title="发布系统"]').boundingBox()
   const viewport = page.viewportSize()!
   expect(box).toMatchObject({x:0,y:0,width:viewport.width,height:viewport.height})
-  const renderer = page.frames().find(f=>f.url().startsWith('http://localhost:8892/preview'))!
+  const renderer = page.frames().find(f=>f.url().startsWith('http://localhost:8891/preview'))!
   const ratio = await renderer.evaluate(() => {const d=(window as any).meta2d.store.data;return d.width/d.height})
   expect(ratio).toBeCloseTo(1920/1080,5)
   await page.getByRole('button',{name:'返回编辑器',exact:true}).click()
@@ -268,7 +268,7 @@ test('后台 t 和 tenantId 入口先切租户，忽略失效默认页，不回�
   expect(paths.findIndex(p=>p.startsWith('/projectPage/'))).toBeGreaterThan(toggle)
   expect(paths).not.toContain('/scada/list')
   expect(paths).not.toContain('/projectPage/2034868386516828162')
-  const renderer=page.frames().find(f=>f.url().startsWith('http://localhost:8892/preview'))!
+  const renderer=page.frames().find(f=>f.url().startsWith('http://localhost:8891/preview'))!
   expect(new URL(renderer.url()).searchParams.get('projectPageId')).toBe(Q)
   b.state.selectedTenant='other'
   const count=b.calls.filter(c=>c.path==='/system/tenant/dynamic/826352').length

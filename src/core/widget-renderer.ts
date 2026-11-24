@@ -74,6 +74,7 @@ export function registerWidgetRenderer(
       binding: pen.binding,
       dark: isDark(),
       preview: isPreview(),
+      ...(pen.widget.kind === 'model3d' ? { renderScale: scale } : {}),
       fontSize: (pen.fontSize || 14 * scale) / scale,
       id,
     }

@@ -62,8 +62,8 @@ async function setup(page: Page, initiallyUnavailable = false) {
               resourceName: '离心泵',
               catalogType: '2',
               ossId: O,
-              ossIdUrl: 'http://127.0.0.1:8892/material-test/pump.svg?version=old',
-              thumbnailBase64: 'http://localhost:8892/material-test/thumbnail.svg',
+              ossIdUrl: 'http://127.0.0.1:8891/material-test/pump.svg?version=old',
+              thumbnailBase64: 'http://localhost:8891/material-test/thumbnail.svg',
             },
             {
               resourceId: G,
@@ -87,7 +87,7 @@ async function setup(page: Page, initiallyUnavailable = false) {
       body:
         '{"code":200,"data":[{"ossId":' +
         O +
-        ',"url":"http://127.0.0.1:8892/material-test/pump.svg?version=' +
+        ',"url":"http://127.0.0.1:8891/material-test/pump.svg?version=' +
         state.version +
         '"}]}',
     })
@@ -145,7 +145,7 @@ test('素材入口使用原接口分类与文件夹，图片可点击、拖拽�
   await expect.poll(async () => (await pens(page)).length).toBe(1)
   expect((await pens(page))[0]).toMatchObject({
     label: '离心泵',
-    image: 'http://127.0.0.1:8892/material-test/pump.svg?version=1',
+    image: 'http://127.0.0.1:8891/material-test/pump.svg?version=1',
     studioResource: { resourceId: R, ossId: O },
   })
   expect((await pens(page))[0].width / (await pens(page))[0].height).toBeCloseTo(4 / 3)
