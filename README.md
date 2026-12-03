@@ -15,11 +15,13 @@ pnpm dev
 开发地址：**http://localhost:8891/**。使用固定端口，端口占用时会报错，不会自动换到其他端口。
 
 ```powershell
-pnpm build       # 类型检查 + 生产构建，产物在 dist/
+pnpm build       # 类型检查 + 生产构建 + 自动生成 editor-yyyyMMdd.zip
 pnpm preview     # 预览生产包；先停止占用 8891 的开发服务
 pnpm type-check
 pnpm test:e2e    # 开发服务运行时，使用本机 Chrome 执行交互验证
 ```
+
+构建成功后保留 `dist/`，并在项目根目录生成 `editor-yyyyMMdd.zip`，日期按北京时间计算，例如 `editor-20261203.zip`。压缩包解压后顶层目录为 `dist/`，其中包含 `index.html`、`assets/` 和其他静态资源；同一天再次构建会覆盖同名压缩包。类型检查或构建失败时不生成新包。
 
 已支持连接原系统后台与 MQTT；部署需同时配置静态服务和 /api 反向代理，详见下方连接说明。
 
