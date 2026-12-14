@@ -8,6 +8,9 @@ import {
   type AnimationConfig,
 } from './behaviors'
 import { parseWidget } from './widgets'
+import { isProcessAnimation, type ProcessAnimations } from './process-animation'
+import { running, scaleValue } from './point-protocol'
+import type { PointValue } from './types'
 
 function frames(config: AnimationConfig) {
   const half = config.duration / 2,
@@ -52,6 +55,7 @@ function frames(config: AnimationConfig) {
   }
 }
 export interface RuntimeOptions {
+  processAnimations?: ProcessAnimations
   active: () => boolean
   refresh: (ids?: string[]) => void
   notify: (message: string, error?: boolean) => void
@@ -83,6 +87,11 @@ export function createBehaviorRuntime(editor: Meta2d, options: RuntimeOptions) {
       config = pen?.studioAnimation
     if (!pen || !config || config.kind === 'none') return
     editor.stopAnimate([pen])
+    options.processAnimations?.stop(id)
+    if (isProcessAnimation(pen)) {
+      options.processAnimations?.play(pen)
+      return
+    }
     const common = { id, autoPlay: false, animateCycle: config.cycles, keepAnimateState: false }
     if (config.kind === 'flow') {
       if (!pen.type) return
@@ -114,10 +123,12 @@ export function createBehaviorRuntime(editor: Meta2d, options: RuntimeOptions) {
   function pause(id?: string) {
     if (!active()) return
     editor.pauseAnimate(id)
+    options.processAnimations?.pause(id)
     refresh()
   }
   function resume() {
     if (!active()) return
+    options.processAnimations?.resume()
     for (const pen of editor.store.animates) {
       const state = pen.calculative
       if (!state?.pause) continue
@@ -130,6 +141,7 @@ export function createBehaviorRuntime(editor: Meta2d, options: RuntimeOptions) {
     monitor()
   }
   function stop(id?: string) {
+    options.processAnimations?.stop(id)
     if (id) editor.stopAnimate(id)
     else editor.stopAnimate()
     refresh()
@@ -223,7 +235,14 @@ export function createBehaviorRuntime(editor: Meta2d, options: RuntimeOptions) {
     const existed = readValues.has(id),
       previous = readValues.get(id)
     readValues.set(id, value)
-    if (!existed || !Object.is(previous, value)) dispatch(id, 'dataChange', value)
+    if (!existed || !Object.is(previous, value)) {
+      const pen = editor.findOne(id) as StudioPen | undefined
+      if (active() && pen?.binding && pen.studioAnimation?.followBinding && isProcessAnimation(pen)) {
+        const output = scaleValue(value as PointValue, pen.binding.readSign, pen.binding.readFactor)
+        if (running(output)) play(id); else stop(id)
+      }
+      dispatch(id, 'dataChange', value)
+    }
   }
   const handlers = (['click', 'dblclick', 'enter', 'leave'] as const).map((trigger) => {
     const handler = (event?: Pen | { pen?: Pen }) => {
@@ -247,10 +266,11 @@ export function createBehaviorRuntime(editor: Meta2d, options: RuntimeOptions) {
       enabled = true
       readValues.clear()
       for (const pen of editor.store.data.pens as StudioPen[])
-        if (pen.studioAnimation?.autoPlay && pen.id) play(pen.id)
+        if (pen.studioAnimation?.autoPlay && pen.id && !(pen.studioAnimation.followBinding && isProcessAnimation(pen))) play(pen.id)
     },
     end() {
       enabled = false
+      options.processAnimations?.stop()
       cancelAnimationFrame(frame)
       frame = 0
       if (editor.store.animates.size) editor.stopAnimate()

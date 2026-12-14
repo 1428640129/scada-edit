@@ -136,6 +136,7 @@ export function registerWidgetRenderer(
     },
   })
   return {
+    processAnimations: stack.processAnimations,
     refresh(ids?: string[]) {
       const pens = ids
         ? ids.map((id) => editor.findOne(id)).filter((pen): pen is Pen => !!pen)

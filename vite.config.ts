@@ -8,10 +8,11 @@ export default defineConfig({
   server: {
     port: 8891,
     strictPort: true,
+    watch: { ignored: ['**/output/**', '**/test-results/**', '**/playwright-report/**'] },
     proxy: {
       '/api': {
         // 与 zt/engena-admin/apps/web-antd/vite.config.mts 的智境组态开发环境一致。
-        target: process.env.SCADA_API_TARGET || 'http://192.168.0.215:8080',
+        target: process.env.SCADA_API_TARGET || 'http://192.168.0.11:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
         ws: true,

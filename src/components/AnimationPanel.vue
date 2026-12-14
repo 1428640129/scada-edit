@@ -14,7 +14,9 @@ const emit = defineEmits<{ update: [animation: AnimationConfig]; play: [] }>()
 const config = computed(() => props.pen.studioAnimation ?? defaultAnimation)
 const choices = computed(() =>
   animationOptions.filter((item) =>
-    props.pen.type ? ['none', 'flow'].includes(item.value) : item.value !== 'flow',
+    props.pen.studioLight ? item.value === 'none'
+      : props.pen.type ? ['none', 'flow', 'fluid'].includes(item.value) || (item.value === 'water' && !!props.pen.close)
+      : !['flow', 'fluid', 'water'].includes(item.value) && (item.value !== 'fan' || !!props.pen.image),
   ),
 )
 function update(patch: Partial<AnimationConfig>) {
@@ -31,6 +33,7 @@ function update(patch: Partial<AnimationConfig>) {
       data-testid="animation-kind"
       @update:value="update({ kind: $event })"
     />
+    <p v-if="pen.studioLight" class="muted-description">灯光通过显示状态开关。在“数据”中绑定开关点位，1 / true 开灯，0 / false 关灯。</p>
     <template v-if="config.kind !== 'none'">
       <div class="field-grid">
         <div>
@@ -57,9 +60,9 @@ function update(patch: Partial<AnimationConfig>) {
         </div>
       </div>
       <p class="muted-description">循环次数为 0 时持续播放。</p>
-      <div v-if="['pulse', 'bounce', 'shake', 'move'].includes(config.kind)">
+      <div v-if="['pulse', 'bounce', 'shake', 'move'].includes(config.kind) || (config.kind === 'water' && config.waterMode !== 'fall')">
         <label class="field-label">{{
-          config.kind === 'pulse' ? '缩放幅度（%）' : '移动幅度（px）'
+          config.kind === 'pulse' ? '缩放幅度（%）' : config.kind === 'water' ? '波纹幅度（px）' : '移动幅度（px）'
         }}</label>
         <NInputNumber
           :value="config.amplitude"
@@ -69,7 +72,18 @@ function update(patch: Partial<AnimationConfig>) {
           @update:value="update({ amplitude: $event ?? 20 })"
         />
       </div>
-      <div v-if="config.kind === 'flow'" class="color-field">
+      <template v-if="config.kind === 'fan'">
+        <label class="field-label">启动加速（秒）</label>
+        <NInputNumber :value="(config.startup ?? 1600) / 1000" :min="0" :max="10" :step="0.1"
+          :input-props="{ 'aria-label': '启动加速时间' }" @update:value="update({ startup: ($event ?? 1.6) * 1000 })" />
+        <p class="muted-description">用于独立叶片贴图。宽高控制风口扁率，旋转角度控制风口朝向。</p>
+      </template>
+      <template v-if="config.kind === 'water'">
+        <label class="field-label">水景类型</label>
+        <NSelect :value="config.waterMode ?? 'surface'" :options="[{ label: '水面波纹', value: 'surface' }, { label: '叠水 / 瀑布', value: 'fall' }]" @update:value="update({ waterMode: $event })" />
+        <p class="muted-description">使用闭合线条圈定水域，动画只在轮廓内绘制；停止后恢复底图水面。</p>
+      </template>
+      <div v-if="['flow', 'fluid', 'water'].includes(config.kind)" class="color-field">
         <span>流动颜色</span
         ><NColorPicker
           :value="config.color"
@@ -78,15 +92,20 @@ function update(patch: Partial<AnimationConfig>) {
           @complete="update({ color: $event })"
         />
       </div>
+      <template v-if="['fan', 'fluid', 'water'].includes(config.kind)">
+        <div class="color-field"><span>跟随运行点位</span><NSwitch :value="config.followBinding ?? false" aria-label="动画跟随运行点位" @update:value="update({ followBinding: $event })" /></div>
+        <p v-if="config.followBinding" class="muted-description">在“数据”中绑定运行点位；1 / true 运行，0 / false 停止。等待点位时保持静止。</p>
+      </template>
       <div class="color-field">
         <span>进入预览自动播放</span
         ><NSwitch
           :value="config.autoPlay"
+          :disabled="config.followBinding && ['fan', 'fluid', 'water'].includes(config.kind)"
           aria-label="自动播放动画"
           @update:value="update({ autoPlay: $event })"
         />
       </div>
-      <div v-if="['rotate', 'move', 'bounce', 'flow'].includes(config.kind)" class="color-field">
+      <div v-if="['rotate', 'fan', 'move', 'bounce', 'flow', 'fluid', 'water'].includes(config.kind)" class="color-field">
         <span>反向播放</span
         ><NSwitch
           :value="config.reverse"

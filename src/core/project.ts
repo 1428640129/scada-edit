@@ -9,6 +9,10 @@ import { parseWidget } from './widgets'
 import { parseBinding } from './point-protocol'
 import { parseAnimation, parseEvents } from './behaviors'
 import { deviceSymbols } from './devices'
+import { findSceneBackground, sceneBackgroundSource } from './scene-background-catalog'
+import { migrateLegacyChillerBackground, migrateLegacySoftwareParkBackground } from './scene-background-migration'
+import { upgradeBasicAhuScene } from './ahu-scene'
+import { upgradeBasicSoftwarePark } from './software-park-scene'
 
 export const STORAGE_KEY = 'xutu-studio.project.v1'
 const allowedShapes = new Set([
@@ -73,6 +77,8 @@ const penFields = new Set([
   'studioResource',
   'studioAnimation',
   'studioEvents',
+  'studioBackground',
+  'studioLight',
   'widget',
   'disableInput',
   'paddingLeft',
@@ -158,13 +164,22 @@ export function parseProject(json: string): StudioProject {
         pen.text = ''
       } else delete pen.widget
       if (pen.studioResource) pen.studioResource = parseMaterialReference(pen.studioResource)
-      if (pen.image) {
+      migrateLegacyChillerBackground(pen)
+      migrateLegacySoftwareParkBackground(pen)
+      if (pen.studioBackground !== undefined) {
+        const scene = findSceneBackground(pen.studioBackground)
+        if (!scene) throw new Error('场景底图类型不支持')
+        // Keep projects portable between editor and publish origins without embedding ten large images.
+        pen.image = sceneBackgroundSource(scene)
+      } else if (pen.image) {
         const source = imageSource(pen.image)
         if (!source) throw new Error('图片素材格式不支持')
         pen.image = source
         if (pen.studioResource) pen.crossOrigin = 'undefined'
       }
       if (Array.isArray(pen.anchors)) pen.anchors = pen.anchors.map((a) => anchor(a))
+      if (pen.studioLight !== undefined && (typeof pen.studioLight !== 'string' || !['windows', 'landscape'].includes(pen.studioLight) || !pen.image || pen.type))
+        throw new Error('灯光图层配置不支持')
       if (Array.isArray(pen.connectedLines))
         pen.connectedLines = pen.connectedLines
           .filter(isObject)
@@ -174,6 +189,8 @@ export function parseProject(json: string): StudioProject {
       if (pen.studioEvents) pen.studioEvents = parseEvents(pen.studioEvents)
       return pen as StudioPen
     })
+    upgradeBasicAhuScene(pens)
+    upgradeBasicSoftwarePark(pens)
     const orderedPens = validateLayerPens(pens)
     const data = pick(
       page.data,

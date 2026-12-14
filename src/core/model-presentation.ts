@@ -68,6 +68,21 @@ export function createModelStage(model: Group, dark: boolean) {
   const center = bounds.getCenter(new Vector3())
   const span = Math.max(size.x, size.z, 1)
   stage.userData.fittingBounds = bounds.clone().expandByVector(new Vector3(span * 0.035, 0, span * 0.035))
+  if (model.userData.presentation === 'smart-park' || model.userData.presentation === 'realistic-environment') return stage
+  if (model.userData.presentation === 'matte-chiller-room') {
+    const grid = new Group()
+    grid.name = 'model-grid'
+    const points: Vector3[] = []
+    for (let x = Math.ceil(bounds.min.x); x < bounds.max.x; x++)
+      points.push(new Vector3(x, .25, bounds.min.z), new Vector3(x, .25, bounds.max.z))
+    for (let z = Math.ceil(bounds.min.z); z < bounds.max.z; z++)
+      points.push(new Vector3(bounds.min.x, .25, z), new Vector3(bounds.max.x, .25, z))
+    grid.add(new LineSegments(new BufferGeometry().setFromPoints(points), new LineBasicMaterial({
+      color: '#8396a8', transparent: true, opacity: .15, depthWrite: false,
+    })))
+    stage.add(grid)
+    return stage
+  }
   const y = model.userData.groundBounds ? bounds.max.y + span * 0.001 : bounds.min.y - span * 0.001
   const minX = bounds.min.x, maxX = bounds.max.x
   const minZ = bounds.min.z, maxZ = bounds.max.z

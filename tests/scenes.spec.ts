@@ -1,4 +1,6 @@
 import { test, expect } from './fixtures'
+import { modelCatalog } from '../src/core/model-catalog'
+import { symbols } from '../src/core/symbols'
 
 async function doubleClickSelected(page: import('@playwright/test').Page) {
   const point = await page.evaluate(() => {
@@ -24,10 +26,10 @@ test('3D 模型库可拖入、配置、预览旋转缩放并保存', async ({ pa
   await expect(page.locator('.save-state')).toHaveCount(0)
   await page.locator('.page-tabs').getByRole('button', { name: '空白画布', exact: true }).click()
   await page.getByRole('button', { name: '3D模型面板', exact: true }).click()
-  await expect(page.locator('.model-card')).toHaveCount(9)
+  await expect(page.locator('.model-card')).toHaveCount(modelCatalog.length)
   const search = page.getByRole('textbox', { name: '搜索3D模型', exact: true })
   await search.fill('工业')
-  await expect(page.locator('.model-card')).toHaveCount(2)
+  await expect(page.locator('.model-card')).toHaveCount(modelCatalog.filter(model => model.category.includes('工业')).length)
   await search.fill('不存在的模型')
   await expect(page.locator('.model-library')).toContainText('没有匹配的 3D 模型')
   await search.fill('')
@@ -96,6 +98,7 @@ test('顶部昼夜模式同步场景画布、图元与组件主题', async ({ pa
   if ((await page.locator('html').getAttribute('data-appearance')) === 'dark')
     await page.getByRole('button', { name: '切换到浅色模式', exact: true }).click()
   await page.getByRole('button', { name: '场景面板', exact: true }).click()
+  await page.getByRole('button', { name: '三维模板', exact: true }).click()
   await page.locator('.scene-filters').getByRole('button', { name: '智慧楼控', exact: true }).click()
   await page.getByRole('button', { name: '使用场景 智慧楼控', exact: true }).click()
 
@@ -133,7 +136,8 @@ test('四类场景生成完整独立画布，主题、图表与模型重新打�
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   await page.getByRole('button', { name: '场景面板', exact: true }).click()
-  await expect(page.locator('.scene-card')).toHaveCount(4)
+  await page.getByRole('button', { name: '三维模板', exact: true }).click()
+  await expect(page.locator('[data-scene-type="template"]')).toHaveCount(4)
   await expect(page.locator('.scene-layout-switch').getByRole('button')).toHaveCount(4)
   const scenes = [
     ['智慧楼控', 'building'],
@@ -150,7 +154,7 @@ test('四类场景生成完整独立画布，主题、图表与模型重新打�
   const modelLayouts: string[] = []
   for (const [index, [label, kind]] of scenes.entries()) {
     await page.locator('.scene-filters').getByRole('button', { name: label, exact: true }).click()
-    await expect(page.locator('.scene-card')).toHaveCount(1)
+    await expect(page.locator('[data-scene-type="template"]')).toHaveCount(1)
     if (index === 2)
       await page.getByRole('button', { name: '切换到浅色模式', exact: true }).click()
     const [layoutLabel, layoutName] = layouts[index]!
@@ -258,6 +262,6 @@ test('四类场景生成完整独立画布，主题、图表与模型重新打�
     )
     .toEqual({ background: '#e8f1f7', titleColor: '#17324d' })
   await page.getByRole('button', { name: '组件面板', exact: true }).click()
-  await expect(page.locator('.library .symbol-card')).toHaveCount(32)
+  await expect(page.locator('.library .symbol-card')).toHaveCount(symbols.filter(symbol => !['设备', '3D模型', '图表'].includes(symbol.category ?? '')).length)
   expect(errors).toEqual([])
 })

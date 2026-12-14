@@ -14,7 +14,13 @@ import {
   Vector3,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { ModelKind } from './model-catalog'
+import type { ChillerPart, ModelKind } from './model-catalog'
+import { createMatteChillerPlant } from './matte-chiller-plant'
+import { realisticModelKinds, type RealisticModelKind } from './realistic-scene-catalog'
+import { createRealisticScene } from './realistic-scenes'
+import { createSmartPark } from './smart-park'
+import { isEnvironmentModel } from './environment-catalog'
+import { createEnvironmentScene } from './environment-scenes'
 
 interface Surface {
   color: string
@@ -25,7 +31,11 @@ interface Surface {
   emissiveIntensity?: number
 }
 
-export function createModelGeometry(kind: ModelKind, color: string, dark: boolean): Group {
+export function createModelGeometry(kind: ModelKind, color: string, dark: boolean, part?: ChillerPart): Group {
+  if (isEnvironmentModel(kind)) return createEnvironmentScene(kind)
+  if (kind === 'smart-park') return createSmartPark()
+  if (kind === 'chiller-plant') return createMatteChillerPlant(part)
+  if ((realisticModelKinds as readonly string[]).includes(kind)) return createRealisticScene(kind as RealisticModelKind)
   if (kind === 'park') kind = 'campus'
   const root = new Group()
   const materials = new Map<string, MeshStandardMaterial>()
@@ -826,6 +836,7 @@ export function disposeModelGeometry(root: Group) {
   const materials = new Set<Material>()
   root.traverse((object) => {
     const drawable = object as Mesh
+    if ('isInstancedMesh' in drawable && drawable.isInstancedMesh) (drawable as import('three').InstancedMesh).dispose()
     // Loaded source geometry belongs to the asset cache; cloned materials and overlays belong to this instance.
     if (drawable.geometry && !drawable.userData.sharedGeometry) geometries.add(drawable.geometry)
     if (drawable.material) {

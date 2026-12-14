@@ -13,7 +13,8 @@ const entry = '/__model-thumbnail.js'
 const moduleId = '\0model-thumbnail-entry'
 const html = `<!doctype html><html><head><style>
 html, body, #app, .model-viewer, .model-renderer { width: 320px; height: 224px; margin: 0; background: transparent; }
-canvas { display: block; }
+canvas { display: block; width: 100%; height: 100%; }
+.plant-model-tools, .model-reset, .environment-scene-caption, .environment-scene-guide, .environment-elevator-panel, .environment-electrical-panel { display: none; }
 </style></head><body><div id="app"></div><script type="module" src="${entry}"></script></body></html>`
 const server = await createServer({
   root,
@@ -62,7 +63,10 @@ try {
     if (message.type() === 'warning' && message.text().includes('模型资源加载失败'))
       errors.push(message.text())
   })
-  const kinds = await (await server.ssrLoadModule('/src/core/model-catalog.ts')).modelKinds
+  const allKinds = await (await server.ssrLoadModule('/src/core/model-catalog.ts')).modelKinds
+  const requested = process.argv.slice(2)
+  const kinds = requested.length ? allKinds.filter(kind => requested.includes(kind)) : allKinds
+  if (!kinds.length) throw new Error('No matching model kinds: ' + requested.join(', '))
   await mkdir(output, { recursive: true })
   for (const kind of kinds) {
     await page.goto(`${url}/__model-thumbnail.html?kind=${kind}`)
@@ -89,11 +93,12 @@ try {
       }
       return { cornerAlpha: data[3], transparent, visible, total: data.length / 4 }
     }, 'data:image/png;base64,' + png.toString('base64'))
-    if (pixels.cornerAlpha !== 0 || pixels.transparent / pixels.total < 0.3 || pixels.visible / pixels.total < 0.03)
+    // Smart park is an immersive landscape with a sky and continuous ground, so its thumbnail is opaque.
+    if (kind === 'smart-park' || kind.startsWith('environment-') ? pixels.visible / pixels.total < .95 : pixels.cornerAlpha !== 0 || pixels.transparent / pixels.total < 0.3 || pixels.visible / pixels.total < 0.03)
       throw new Error(`${kind}: invalid thumbnail pixels ${JSON.stringify(pixels)}`)
     const { writeFile } = await import('node:fs/promises')
     await writeFile(resolve(output, `${kind}.png`), png)
-    console.log(`${kind}: transparent background verified`)
+    console.log(`${kind}: ${kind === 'smart-park' || kind.startsWith('environment-') ? 'immersive environment' : 'transparent background'} verified`)
   }
 } finally {
   await browser?.close()

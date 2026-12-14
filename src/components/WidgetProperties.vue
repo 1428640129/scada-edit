@@ -17,7 +17,9 @@ import { parseWidget, chartOptions, type WidgetConfig } from '../core/widgets'
 import VideoProperties from './VideoProperties.vue'
 import MenuProperties from './MenuProperties.vue'
 import TableProperties from './TableProperties.vue'
-import { modelCatalog, createModelSettings, type ModelSettings } from '../core/model-catalog'
+import CardProperties from './CardProperties.vue'
+import { modelCatalog, chillerParts, createModelSettings, type ModelSettings } from '../core/model-catalog'
+import { realisticModelKinds, realisticSceneCapabilities } from '../core/realistic-scene-catalog'
 const props = defineProps<{ widget: WidgetConfig; pages?: { id: string; name: string }[] }>()
 const emit = defineEmits<{ update: [widget: WidgetConfig] }>()
 const message = useMessage()
@@ -157,7 +159,7 @@ function applyData() {
       <NSelect
         :value="form.model.kind"
         :options="modelCatalog.map((m) => ({ label: m.name, value: m.kind }))"
-        @update:value="updateModel({ kind: $event })"
+        @update:value="updateModel(createModelSettings($event))"
       />
       <label class="field-label">默认视角</label>
       <NSelect
@@ -185,6 +187,39 @@ function applyData() {
           @update:value="updateModel({ showGrid: $event })"
         />
       </div>
+      <template v-if="form.model.kind === 'chiller-plant'">
+        <label class="field-label">展示部件</label>
+        <NSelect :value="form.model.part ?? 'plant'" :options="[...chillerParts]" @update:value="updateModel({ part: $event })" />
+        <p class="field-hint">可分别添加同风格设备，独立摆放、调整大小和导出。</p>
+        <div class="color-field">
+          <span>冷站运行</span>
+          <NSwitch :value="form.model.processRunning ?? true" aria-label="冷站运行" @update:value="updateModel({ processRunning: $event })" />
+        </div>
+        <label class="field-label">冷站运行速度</label>
+        <NInputNumber :value="form.model.processSpeed ?? 1" :min="0.1" :max="3" :step="0.1" :input-props="{ 'aria-label': '冷站运行速度' }" @update:value="updateModel({ processSpeed: $event ?? 1 })" />
+        <div class="color-field">
+          <span>反向流动</span>
+          <NSwitch :value="form.model.flowReverse ?? false" aria-label="冷站反向流动" @update:value="updateModel({ flowReverse: $event })" />
+        </div>
+        <p class="field-hint">预览时叶轮缓启动，蓝色供水与青色回水呈相反方向流动。拖动旋转，滚轮缩放。</p>
+      </template>
+      <template v-if="(realisticModelKinds as readonly string[]).includes(form.model.kind) || form.model.kind.startsWith('environment-')">
+        <div v-if="realisticSceneCapabilities(form.model.kind).process" class="color-field"><span>{{form.model.kind==='environment-electrical'?'柜组送电':'设备运行'}}</span><NSwitch :value="form.model.processRunning ?? false" :aria-label="form.model.kind==='environment-electrical'?'变配电室默认送电':'写实场景设备运行'" @update:value="updateModel({processRunning:$event})" /></div>
+        <div v-if="realisticSceneCapabilities(form.model.kind).water" class="color-field"><span>水景流动</span><NSwitch :value="form.model.sceneWaterRunning ?? true" aria-label="写实场景水景流动" @update:value="updateModel({sceneWaterRunning:$event})" /></div>
+          <div class="color-field"><span>场景灯光</span><NSwitch :value="form.model.sceneLightsOn ?? false" aria-label="写实场景灯光" @update:value="updateModel({sceneLightsOn:$event})" /></div>
+        <p class="field-hint">运行控制按场景提供；导出 GLB 保留独立设备网格。</p>
+      </template>
+      <template v-if="form.model.kind === 'park'">
+        <div class="color-field"><span>水面流动</span><NSwitch :value="form.model.parkWaterRunning ?? true" aria-label="软件园水面流动" @update:value="updateModel({ parkWaterRunning: $event })" /></div>
+        <div class="color-field"><span>楼宇灯光</span><NSwitch :value="form.model.parkLightsOn ?? false" aria-label="软件园楼宇灯光" @update:value="updateModel({ parkLightsOn: $event })" /></div>
+        <p class="field-hint">预览中可独立启停水面与开关灯光，拖动旋转模型、滚轮缩放。</p>
+      </template>
+      <template v-if="form.model.kind === 'smart-park'">
+        <div class="color-field"><span>喷灌运行</span><NSwitch :value="form.model.sceneWaterRunning ?? true" aria-label="公园默认喷灌运行" @update:value="updateModel({sceneWaterRunning:$event})" /></div>
+        <div class="color-field"><span>园路照明</span><NSwitch :value="form.model.sceneLightsOn ?? false" aria-label="公园默认照明" @update:value="updateModel({sceneLightsOn:$event})" /></div>
+        <div class="color-field"><span>数字孪生面板</span><NSwitch :value="form.model.smartParkDashboard ?? false" aria-label="公园数字孪生面板" @update:value="updateModel({smartParkDashboard:$event})" /></div>
+        <p class="field-hint">预览时可独立控制喷灌、开关灯光、筛选和定位设备。面板为本地交互示例，尚未接入后台。</p>
+      </template>
     </template>
     <template v-if="form.kind === 'chart'">
       <label class="field-label">图表类型</label>
@@ -296,6 +331,7 @@ function applyData() {
         @change="commit({ content: form.content })"
       />
     </template>
+    <CardProperties v-if="form.kind === 'card'" :settings="form.card" @update="commit({ card: $event })" />
     <template v-if="form.kind === 'table'">
       <TableProperties embedded :widget="widget" @update="emit('update', $event)" />
       <div class="color-field">

@@ -13,9 +13,9 @@ export function isRasterDataUrl(value: unknown): value is string {
     /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(value)
   )
 }
-export async function readImageAsset(file: File): Promise<ImageAsset> {
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
-    throw new Error('请选择 PNG、JPG 或 WebP 图片')
+export async function readImageAsset(file: File, allowGif = false): Promise<ImageAsset> {
+  if (!['image/png', 'image/jpeg', 'image/webp', ...(allowGif ? ['image/gif'] : [])].includes(file.type))
+    throw new Error(allowGif ? '请选择 PNG、JPG、WebP 或 GIF 图片' : '请选择 PNG、JPG 或 WebP 图片')
   if (file.size > 2 * 1024 * 1024) throw new Error('单张图片不能超过 2 MB')
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()

@@ -89,13 +89,13 @@ function upload(event: Event) {
           assets.length ? '未找到图片' : '收藏自己的图片素材'
         }}</strong>
         <p>上传图标、设备图片或背景图，点击或拖入画布。</p>
-        <small>PNG / JPG / WebP · 单张 ≤ 2 MB</small>
+        <small>PNG / JPG / WebP / GIF · 单张 ≤ 2 MB</small>
       </div>
     </div>
     <input
       ref="imageInput"
       type="file"
-      accept="image/png,image/jpeg,image/webp"
+      accept="image/png,image/jpeg,image/webp,image/gif"
       data-testid="asset-input"
       hidden
       @change="upload"

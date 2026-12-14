@@ -57,6 +57,25 @@
   width: 100%;
   height: 100%;
 }
+.model-viewer[data-realistic-environment='true'] { border-radius:0; background:#485c55; }
+.environment-scene-shade { position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#071918b8,transparent 23%,transparent 79%,#071918ac),linear-gradient(90deg,#05171538,transparent 20%,transparent 80%,#05171538); }
+.environment-scene-caption { position:absolute;top:32px;left:38px;display:grid;gap:8px;color:#f1f1dc;pointer-events:none;text-shadow:0 2px 8px #041411; }
+.environment-scene-caption small { font:10px Arial,sans-serif;letter-spacing:4px;color:#afd4ca; }
+.environment-scene-caption strong { font-size:30px;font-weight:600;letter-spacing:3px; }
+.environment-scene-caption span { font-size:12px;color:#c6d5ca; }
+.environment-scene-guide { position:absolute;top:35px;right:38px;display:grid;gap:6px;text-align:right;color:#e1ede5;pointer-events:none;font-size:12px; }
+.environment-scene-guide small { font-size:10px;color:#adc7ba; }
+.model-viewer[data-realistic-environment='true'] .plant-model-tools { left:38px;bottom:30px;gap:9px; }
+.model-viewer[data-realistic-environment='true'] .plant-model-tools button,.model-viewer[data-realistic-environment='true'] .model-reset { border-color:#7b9d8f99;background:#132b26d9;color:#d7e6dc; }
+.model-viewer[data-realistic-environment='true'] .model-reset { right:38px;bottom:30px; }
+.scene-environment-card { background:#1d3033;color:#e5eadf; }
+.scene-environment-card .scene-card-copy span { color:#abc1b6; }
+.scene-environment-card .scene-background-thumbnail { background:#41594e; }
+.scene-environment-card .model-thumbnail { object-fit:cover;width:100%;height:100%; }
+.model-viewer[data-model-kind='smart-park'] { border-radius: 0; background: #52765a; }
+.scene-smart-park-card { background: #102b2c; color: #d7e9dc; }
+.scene-smart-park-card .scene-thumbnail { background: #1d382f; }
+.scene-smart-park-card .scene-card-copy span { color: #9bbdb1; }
 .model-reset {
   position: absolute;
   right: 10px;
@@ -162,6 +181,53 @@
   gap: 15px;
   padding-bottom: 20px;
 }
+.scene-collection-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 5px;
+  margin: 0 15px 14px;
+  padding: 4px;
+  background: #edf2f8;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+}
+.scene-collection-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #74869e;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.scene-collection-picker button.active {
+  color: #315fd7;
+  background: white;
+  box-shadow: 0 1px 4px #39577912;
+}
+.scene-collection-picker button span { font-size: 10px; opacity: .65; }
+.scene-background-hint {
+  margin: 0 15px 14px;
+  color: #8091a7;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.scene-apply-effects {
+  margin: 0 15px 14px; padding: 10px 8px; border: 1px solid #a8bfd7;
+  border-radius: 8px; background: #e6eef8; color: #31577f; cursor: pointer;
+}
+.scene-apply-effects:disabled { opacity: .5; cursor: default; }
+.scene-background-thumbnail { height: auto; aspect-ratio: 16 / 9; }
+.scene-background-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain; }
+html[data-appearance='dark'] .scene-collection-picker { background: #1e2a3b; border-color: #344458; }
+html[data-appearance='dark'] .scene-collection-picker button { color: #9dafc5; }
+html[data-appearance='dark'] .scene-collection-picker button.active { background: #304361; color: #a3bcff; }
 .scene-card {
   display: block;
   width: 100%;
@@ -421,3 +487,61 @@ html[data-appearance='dark'] .scene-filters button.active {
   background: #27364e;
   color: #80a8ff;
 }
+.model-viewer[data-realistic-scene='true'],
+.widget-dark .model-viewer[data-realistic-scene='true'] {
+  background: radial-gradient(ellipse at 45% 30%, #eff2f6 0%, #d7dfea 100%);
+  border-radius: 14px;
+}
+.plant-model-tools {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.plant-model-tools button {
+  cursor: pointer;
+  border: 1px solid #bac8d5;
+  background: #f8fafce8;
+  color: #37536d;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 12px;
+  box-shadow: 0 2px 8px #405d7210;
+}
+.plant-model-tools button:hover { background: #fff; border-color: #7392ae; }
+.plant-model-tools button:disabled { opacity: .5; cursor: default; }
+.scene-realistic-card .model-thumbnail { height: 100%; }
+.model-viewer[data-realistic-scene='true'][data-realistic-environment='true'],
+.widget-dark .model-viewer[data-realistic-scene='true'][data-realistic-environment='true'] { border-radius:0;background:#485c55; }
+.model-viewer[data-model-kind='environment-building'] .environment-scene-shade { background:linear-gradient(180deg,#071522c9,transparent 26%,transparent 73%,#06121fb8),linear-gradient(90deg,#071d3040,transparent 25%,transparent 75%,#071d3040); }
+.model-viewer[data-model-kind='environment-building'] .environment-scene-caption { color:#e0f3ff; }
+.model-viewer[data-model-kind='environment-building'] .environment-scene-caption small { color:#83bbd9; }
+.environment-elevator-panel { position:absolute;right:38px;bottom:82px;width:236px;padding:16px;color:#d9effb;border:1px solid #5c94b06b;border-radius:10px;background:linear-gradient(140deg,#102638ed,#091522ef);box-shadow:0 12px 35px #020b1555,inset 0 1px #84c7e61f; }
+.elevator-heading { display:flex;align-items:center;justify-content:space-between;font-size:15px;letter-spacing:2px; }
+.elevator-heading strong { color:#85cff0;font-size:29px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums; }
+.elevator-heading small { font-size:12px; }
+.elevator-status { display:flex;justify-content:space-between;margin:10px 0 14px;font-size:11px;color:#93bad0; }
+.elevator-status span { color:#6d91a8; }
+.elevator-floor-picker { display:grid;grid-template-columns:repeat(5,1fr);gap:5px; }
+.environment-elevator-panel button { cursor:pointer;color:#bcdce9;border:1px solid #42678080;border-radius:5px;background:#152f42;padding:7px 0;font:inherit;font-size:12px; }
+.environment-elevator-panel button.active { color:#dff6ff;border-color:#76bedc;background:#236082;box-shadow:inset 0 0 9px #58acd733; }
+.environment-elevator-panel button:focus-visible { outline:2px solid #b3e7ff;outline-offset:2px; }
+.environment-elevator-panel button:disabled { cursor:default;opacity:.5; }
+.environment-elevator-panel .elevator-auto { margin-top:10px;width:100%;background:#1d4863; }
+.model-viewer[data-model-kind='environment-building'] .plant-model-tools button,
+.model-viewer[data-model-kind='environment-building'] .model-reset { background:#132c42e8;border-color:#658cab99;color:#dbefff; }
+.model-viewer[data-model-kind='environment-building'] .environment-scene-guide,
+.model-viewer[data-model-kind='environment-building'] .environment-scene-guide small { color:#a7c8de; }
+.environment-electrical-panel { position:absolute;right:38px;bottom:82px;width:258px;padding:17px;color:#d9e9e1;border:1px solid #6b9f9566;border-radius:9px;background:linear-gradient(140deg,#17332fef,#0b1f21ed);box-shadow:0 12px 32px #02151044;pointer-events:none; }
+.electrical-panel-heading { display:flex;align-items:center;justify-content:space-between;font-size:15px;margin-bottom:17px; }
+.electrical-panel-heading strong { font-size:12px;color:#92aba8;border:1px solid #66877c55;background:#3d5d5729;border-radius:12px;padding:4px 9px; }
+.environment-electrical-panel[data-energized='true'] .electrical-panel-heading strong { color:#b8e9d2;border-color:#84c5ad77;background:#4b8e6c40; }
+.electrical-panel-row { display:flex;justify-content:space-between;margin:10px 0;font-size:12px;color:#91b4ac; }
+.electrical-panel-row b { font-weight:500;color:#cde1d9; }
+.electrical-power-track { height:3px;background:#63867b40;border-radius:2px;margin:17px 0 12px;overflow:hidden; }
+.electrical-power-track i { display:block;height:100%;background:linear-gradient(90deg,#418b8b,#99ddc8); }
+.environment-electrical-panel p { margin:0 0 6px;font-size:11px;color:#a7c4ba;line-height:1.6; }
+.environment-electrical-panel>small { font-size:10px;color:#6c968c; }

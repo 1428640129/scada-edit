@@ -24,6 +24,7 @@ import {
   NProgress,
 } from 'naive-ui'
 import type { WidgetConfig } from '../core/widgets'
+import { cardSurfaceStyle } from '../core/card'
 import type { MenuContext } from '../core/menu'
 import MenuWidget from './MenuWidget.vue'
 import type { PointBinding, PointValue } from '../core/types'
@@ -115,6 +116,7 @@ watch(
 const dark = computed(() =>
   props.config.theme === 'canvas' ? props.dark : props.config.theme === 'dark',
 )
+const cardStyle = computed(() => props.config.kind === 'card' ? cardSurfaceStyle(props.config.card, dark.value) : undefined)
 const theme = computed(() => ({
   common: {
     primaryColor: props.config.color,
@@ -181,6 +183,7 @@ function switchChanged(next: boolean) {
       'widget-dark': dark,
       'widget-statistic-card': config.kind === 'statistic',
       'widget-container-card': config.kind === 'card',
+      'widget-card-editing': config.kind === 'card' && !preview,
       'widget-video': config.kind === 'video',
       'widget-menu': config.kind === 'menu',
       'widget-form': ![
@@ -196,6 +199,7 @@ function switchChanged(next: boolean) {
       ].includes(config.kind),
     }"
     :theme="dark ? darkTheme : null"
+    :style="cardStyle"
     :theme-overrides="theme"
     :locale="zhCN"
     :date-locale="dateZhCN"

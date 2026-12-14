@@ -32,6 +32,12 @@ import ModelLibrary from './ModelLibrary.vue'
 import ModelThumbnail from './ModelThumbnail.vue'
 import type { ModelKind } from '../core/model-catalog'
 import SceneLibrary from './SceneLibrary.vue'
+import { createChillerScenePage } from '../core/chiller-scene'
+import { createBackgroundScenePage } from '../core/scene-backgrounds'
+import { isSoftwareParkBackground } from '../core/software-park-scene'
+import { createRealisticScenePage, type RealisticSceneDefinition } from '../core/realistic-scene-pages'
+import { createSmartParkPage } from '../core/smart-park-page'
+import type { SceneBackground } from '../core/scene-background-catalog'
 import {
   createScenePage,
   sceneLayoutOptions,
@@ -169,6 +175,7 @@ const {
   background,
   settings,
 } = editor
+const parkEffectsAvailable = computed(() => layers.value.some(isSoftwareParkBackground))
 watch(preview, (enabled) => {
   closeComponentMenu()
   if (!enabled) void setPreviewFullscreen(false)
@@ -231,6 +238,40 @@ function scenePage(template: SceneTemplate, theme: 'light' | 'dark', layout: Sce
   const layoutName = sceneLayoutOptions.find((option) => option.id === layout)!.name
   message.success(`已创建“${template.name} · ${layoutName}”场景，可继续编辑`)
 }
+function chillerPage() {
+  if (preview.value) return
+  snapshot()
+  const page = createChillerScenePage()
+  store.project.pages.push(page)
+  store.setActivePage(page.id)
+  openPage(true)
+  scheduleSave()
+  message.success('已创建冷站动态场景，可分别配置叶片和水流')
+}
+function backgroundScenePage(scene: SceneBackground) {
+  if (preview.value) return
+  snapshot()
+  const page = createBackgroundScenePage(scene)
+  store.project.pages.push(page)
+  store.setActivePage(page.id)
+  openPage(true)
+  scheduleSave()
+  message.success(`已创建“${scene.name}”场景，可继续添加设备和控件`)
+}
+function realisticScenePage(scene:RealisticSceneDefinition) {
+  if(preview.value)return
+  snapshot()
+  const page=createRealisticScenePage(scene)
+  store.project.pages.push(page);store.setActivePage(page.id);openPage(true);scheduleSave()
+  message.success(`已创建“${scene.name}”写实三维场景`)
+}
+function smartParkPage() {
+  if(preview.value)return
+  snapshot()
+  const page=createSmartParkPage()
+  store.project.pages.push(page);store.setActivePage(page.id);openPage(true);scheduleSave()
+  message.success('已创建智慧公园三维交互示例，预览时可控制喷灌与灯光')
+}
 function templatePage(template: LayoutTemplate, theme: 'light' | 'dark') {
   if (preview.value) return
   snapshot()
@@ -265,10 +306,9 @@ async function uploadAsset(file: File) {
   const projectId = store.project.id
   assetBusy.value = true
   try {
-    const asset = await readImageAsset(file)
+    const asset = await readImageAsset(file, true)
     if (projectId !== store.project.id || preview.value) return
-    store.project.assets ??= []
-    store.project.assets.push(asset)
+    store.project.assets = [...(store.project.assets ?? []), asset]
     scheduleSave()
     message.success('素材已添加，可点击或拖入画布')
   } catch (cause) {
@@ -893,7 +933,7 @@ onBeforeUnmount(() => {
           >
         </div>
         <TemplateLibrary v-if="panel === 'templates'" :disabled="preview" @create="templatePage" />
-        <SceneLibrary v-else-if="panel === 'scenes'" :disabled="preview" @create="scenePage" />
+        <SceneLibrary v-else-if="panel === 'scenes'" :disabled="preview" :park-effects-available="parkEffectsAvailable" @apply-park-effects="editor.applyParkEffects" @create="scenePage" @chiller="chillerPage" @background="backgroundScenePage" @realistic="realisticScenePage" @smart-park="smartParkPage" />
         <ModelLibrary
           v-else-if="panel === 'models'"
           :disabled="preview"
@@ -1472,7 +1512,7 @@ onBeforeUnmount(() => {
         <dt>保存与备份</dt>
         <dd>编辑后自动保存到当前浏览器；点击「保存」或按 Ctrl+S，会同步当前画布到后台并自动发布；发布后可登录发布端查看运行页面。</dd>
         <dt>快捷键</dt>
-        <dd>画布内 Ctrl+C / V 复制粘贴，Ctrl+Z 撤销，Delete 删除。Ctrl+S 保存当前画布。</dd>
+        <dd>选中组件或素材后，方向键移动 1px，Shift + 方向键移动 5px，Ctrl / Command + 方向键移动 10px。画布内 Ctrl+C / V 复制粘贴，Ctrl+Z 撤销，Delete 删除。Ctrl+S 保存当前画布。</dd>
       </dl>
     </div></NModal
   >

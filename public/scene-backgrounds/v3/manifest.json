@@ -1,0 +1,90 @@
+{
+  "version": 3,
+  "width": 1920,
+  "height": 1080,
+  "revision": "纯设备新风机房与磨砂叶片启停",
+  "scenes": [
+    {
+      "id": "software_park",
+      "name": "软件园区总览",
+      "file": "software_park.jpg",
+      "thumbnail": "thumbnails/software_park.jpg",
+      "plantsRemoved": false,
+      "sha256": "81a343e2aabe6f2e2ca4dcafebcf9a44dca7a6caaff7ba48f2fe484d8b21f1fb"
+    },
+    {
+      "id": "smart_campus",
+      "name": "智慧校园总览",
+      "file": "smart_campus.jpg",
+      "thumbnail": "thumbnails/smart_campus.jpg",
+      "plantsRemoved": false,
+      "sha256": "abfd5529b664abdf20111cad289d57a805deecabe4cc3c0b439fa6bb9ca96a60"
+    },
+    {
+      "id": "building_bms",
+      "name": "办公楼楼控剖面",
+      "file": "building_bms.jpg",
+      "thumbnail": "thumbnails/building_bms.jpg",
+      "plantsRemoved": false,
+      "sha256": "b7846c724b8c78cadbb90474bbb88ab5318272117849bab4c83764f63f376bcf"
+    },
+    {
+      "id": "chiller_plant",
+      "name": "中央空调冷站",
+      "file": "chiller_plant.jpg",
+      "thumbnail": "thumbnails/chiller_plant.jpg",
+      "plantsRemoved": true,
+      "sha256": "c5703737966f060151c494437570a107a24bdf26334d5fb517e2b69dd3205af0"
+    },
+    {
+      "id": "ahu_fresh_air",
+      "name": "空调新风机房",
+      "file": "ahu_fresh_air.jpg",
+      "thumbnail": "thumbnails/ahu_fresh_air.jpg",
+      "plantsRemoved": true,
+      "sha256": "8063340d56c8731aa6a92fd846209280c0316218d0b7914524f916accf0ec3f7",
+      "description": "新风机组、风管与检修通道，支持风机启停",
+      "fanControls": true
+    },
+    {
+      "id": "water_pump_room",
+      "name": "给排水泵房",
+      "file": "water_pump_room.jpg",
+      "thumbnail": "thumbnails/water_pump_room.jpg",
+      "plantsRemoved": true,
+      "sha256": "0ea8429175662ec4729b9fd8d4ebfd9442275cb9036000dc9733803ecd39cba3"
+    },
+    {
+      "id": "electrical_distribution",
+      "name": "变配电室",
+      "file": "electrical_distribution.jpg",
+      "thumbnail": "thumbnails/electrical_distribution.jpg",
+      "plantsRemoved": true,
+      "sha256": "0d911eae21211cc4a48031b734f58fb0c4923017da9e1f80fad1afa114543dc2"
+    },
+    {
+      "id": "underground_parking",
+      "name": "地下停车场",
+      "file": "underground_parking.jpg",
+      "thumbnail": "thumbnails/underground_parking.jpg",
+      "plantsRemoved": true,
+      "sha256": "49e594b73e20a49a814c5085cfb148baad03547c771f97474cbd51dd842de226"
+    },
+    {
+      "id": "data_center",
+      "name": "数据中心机房",
+      "file": "data_center.jpg",
+      "thumbnail": "thumbnails/data_center.jpg",
+      "plantsRemoved": true,
+      "sha256": "76b0818c1cbdf9918424e1eda9c2a209c3d1af70bf5c4011051659a68cf42d6e"
+    },
+    {
+      "id": "fire_pump_room",
+      "name": "消防泵房",
+      "file": "fire_pump_room.jpg",
+      "thumbnail": "thumbnails/fire_pump_room.jpg",
+      "plantsRemoved": true,
+      "sha256": "7573de4698bb653fab1a267578f032ccd08de51156ea8115397e6584e4e22442"
+    }
+  ]
+}

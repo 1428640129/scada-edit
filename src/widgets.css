@@ -77,19 +77,24 @@
   min-height: 52px;
   padding: 13px 16px 10px;
   box-sizing: border-box;
+  border-bottom: 1px solid var(--card-divider-color, transparent);
 }
-.widget-card .n-card__content {
+.widget-card .n-card-content {
   overflow: hidden;
 }
-.widget-container-card .widget-card .n-card__content {
+.widget-container-card .widget-card .n-card-content {
   margin: 0 15px 15px;
   padding: 12px;
-  border: 1px dashed #b9c6da;
+  border: 1px solid transparent;
   border-radius: 5px;
-  background: #f8faff;
+  background: transparent;
   box-sizing: border-box;
 }
-.widget-container-card.widget-dark .widget-card .n-card__content {
+.widget-card-editing .widget-card .n-card-content {
+  border: 1px dashed #b9c6da;
+  background: #f8faff;
+}
+.widget-card-editing.widget-dark .widget-card .n-card-content {
   border-color: #46566d;
   background: #192231;
 }

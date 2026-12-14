@@ -4,6 +4,7 @@ import { uid } from './types'
 import { widgetSymbols } from './widgets'
 import { deviceSymbols, registerDeviceSymbols } from './devices'
 import { modelSymbols } from './models'
+import { processAnimationSymbols } from './process-presets'
 
 export interface SymbolDefinition {
   key: string
@@ -152,6 +153,7 @@ export const symbols: SymbolDefinition[] = [
   ...widgetSymbols,
   ...deviceSymbols,
   ...modelSymbols,
+  ...processAnimationSymbols,
 ]
 
 export function createSymbol(key: string, x: number, y: number): StudioPen {

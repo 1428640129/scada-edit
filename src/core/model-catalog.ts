@@ -1,3 +1,5 @@
+import { isRealisticModel, realisticModelKinds, realisticScenes, legacySceneModels } from './realistic-scene-catalog'
+import { environmentModelKinds, isEnvironmentModel } from './environment-catalog'
 export const modelKinds = [
   'park',
   'building',
@@ -8,13 +10,35 @@ export const modelKinds = [
   'factory',
   'campus',
   'hvac',
+  'chiller-plant',
+  'smart-park',
+  ...realisticModelKinds,
+  ...environmentModelKinds,
 ] as const
 export type ModelKind = (typeof modelKinds)[number]
+export const chillerParts = [
+  { value: 'plant', label: '完整冷站' },
+  { value: 'chiller', label: '冷水机组' },
+  { value: 'pump', label: '循环水泵' },
+  { value: 'tank', label: '稳压罐' },
+  { value: 'exchanger', label: '板式换热器' },
+  { value: 'cabinet', label: '控制柜' },
+] as const
+export type ChillerPart = (typeof chillerParts)[number]['value']
 export interface ModelSettings {
   kind: ModelKind
   view: 'perspective' | 'front' | 'top'
   autoRotate: boolean
   showGrid: boolean
+  processRunning?: boolean
+  processSpeed?: number
+  flowReverse?: boolean
+  part?: ChillerPart
+  parkWaterRunning?: boolean
+  parkLightsOn?: boolean
+  sceneWaterRunning?: boolean
+  sceneLightsOn?: boolean
+  smartParkDashboard?: boolean
 }
 export const modelCatalog: {
   kind: ModelKind
@@ -23,11 +47,12 @@ export const modelCatalog: {
   description: string
   color: string
 }[] = [
+  {kind:'smart-park',name:'智慧公园（喷灌交互）',category:'建筑园区',description:'草坪、乔木、环形园路、粒子喷灌与照明开关；支持数字孪生面板',color:'#63a57d'},
   {
     kind: 'park',
     name: '智慧软件园',
     category: '建筑园区',
-    description: '软件园实景模型、半透明科研楼与科技园区底座',
+    description: '软件园实景模型，支持水面波纹与楼宇灯光开关',
     color: '#55dce5',
   },
   {
@@ -86,9 +111,23 @@ export const modelCatalog: {
     description: '机组、循环管路与控制柜',
     color: '#41b8d8',
   },
+  {
+    kind: 'chiller-plant',
+    name: '磨砂冷站',
+    category: '原场景模型',
+    description: '灰白磨砂机房、工业蓝设备、九叶轮启停与水流；可单独放置机组、水泵、水罐、板换和控制柜',
+    color: '#3d69a0',
+  },
+  ...legacySceneModels.map(scene=>({kind:scene.kind,name:scene.name+'（原三维）',category:'原场景模型',description:scene.description,color:'#3d69a0'})).filter(scene=>scene.kind!=='chiller-plant'),
+  ...realisticScenes.map(scene=>({kind:scene.kind,name:scene.name+'（写实环境）',category:'写实环境',description:scene.description,color:'#63827a'})),
 ]
 export function createModelSettings(kind: ModelKind = 'building'): ModelSettings {
-  return { kind, view: 'perspective', autoRotate: false, showGrid: true }
+  return { kind, view: 'perspective', autoRotate: false, showGrid: !isRealisticModel(kind) && kind !== 'smart-park',
+    ...(kind === 'smart-park' ? {sceneWaterRunning:true,sceneLightsOn:false,smartParkDashboard:false} : {}),
+    ...((realisticModelKinds as readonly string[]).includes(kind) ? {processRunning:false,sceneWaterRunning:true,sceneLightsOn:false} : {}),
+    ...(isEnvironmentModel(kind) ? {processRunning:false,sceneWaterRunning:true,sceneLightsOn:true} : {}),
+    ...(kind === 'park' ? { parkWaterRunning: true, parkLightsOn: false } : {}),
+    ...(kind === 'chiller-plant' ? { processRunning: true, processSpeed: 1, flowReverse: false, part: 'plant' as const } : {}) }
 }
 export function parseModelSettings(input: unknown): ModelSettings {
   if (!input || typeof input !== 'object' || Array.isArray(input))
@@ -101,5 +140,16 @@ export function parseModelSettings(input: unknown): ModelSettings {
   if (source.view) result.view = source.view as ModelSettings['view']
   for (const key of ['autoRotate', 'showGrid'] as const)
     if (typeof source[key] === 'boolean') result[key] = source[key]
+  for (const key of ['processRunning', 'flowReverse', 'parkWaterRunning', 'parkLightsOn', 'sceneWaterRunning', 'sceneLightsOn', 'smartParkDashboard'] as const)
+    if (typeof source[key] === 'boolean') result[key] = source[key]
+  if (source.processSpeed !== undefined) {
+    if (typeof source.processSpeed !== 'number' || !Number.isFinite(source.processSpeed) || source.processSpeed < .1 || source.processSpeed > 3)
+      throw new Error('冷站运行速度应为 0.1–3')
+    result.processSpeed = source.processSpeed
+  }
+  if (source.part !== undefined) {
+    if (!chillerParts.some(part => part.value === source.part)) throw new Error('不支持的冷站部件')
+    result.part = source.part as ChillerPart
+  }
   return result
 }

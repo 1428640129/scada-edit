@@ -5,11 +5,14 @@ export const animationOptions = [
   { label: '闪烁', value: 'blink' },
   { label: '呼吸缩放', value: 'pulse' },
   { label: '持续旋转', value: 'rotate' },
+  { label: '风扇叶片旋转', value: 'fan' },
   { label: '上下浮动', value: 'bounce' },
   { label: '左右摇摆', value: 'shake' },
   { label: '渐显', value: 'fade' },
   { label: '水平往返', value: 'move' },
   { label: '管线流动', value: 'flow' },
+  { label: '柔和水流（无箭头）', value: 'fluid' },
+  { label: '水面 / 叠水', value: 'water' },
 ] as const
 export type AnimationKind = (typeof animationOptions)[number]['value']
 export interface AnimationConfig {
@@ -20,6 +23,9 @@ export interface AnimationConfig {
   reverse: boolean
   amplitude: number
   color: string
+  startup?: number
+  followBinding?: boolean
+  waterMode?: 'surface' | 'fall'
 }
 export const defaultAnimation: AnimationConfig = {
   kind: 'none',
@@ -29,6 +35,8 @@ export const defaultAnimation: AnimationConfig = {
   reverse: false,
   amplitude: 20,
   color: '#4f86f7',
+  startup: 1600,
+  followBinding: false,
 }
 export function parseAnimation(raw: unknown): AnimationConfig {
   if (!isRecord(raw) || !animationOptions.some((item) => item.value === raw.kind))
@@ -38,6 +46,7 @@ export function parseAnimation(raw: unknown): AnimationConfig {
     ['duration', 100, 60000],
     ['cycles', 0, 1000],
     ['amplitude', 1, 500],
+    ['startup', 0, 10000],
   ] as const) {
     if (raw[key] !== undefined) {
       if (
@@ -50,9 +59,13 @@ export function parseAnimation(raw: unknown): AnimationConfig {
       result[key] = key === 'cycles' ? Math.floor(raw[key]) : raw[key]
     }
   }
-  for (const key of ['autoPlay', 'reverse'] as const)
+  for (const key of ['autoPlay', 'reverse', 'followBinding'] as const)
     if (typeof raw[key] === 'boolean') result[key] = raw[key]
   if (typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color)) result.color = raw.color
+  if (raw.waterMode !== undefined) {
+    if (raw.waterMode !== 'surface' && raw.waterMode !== 'fall') throw new Error('水景动画模式不支持')
+    result.waterMode = raw.waterMode
+  }
   return result
 }
 export const triggerOptions = [

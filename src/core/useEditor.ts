@@ -15,9 +15,10 @@ import {
 } from './layer-actions'
 import type { LayerMove } from './layer-tree'
 import { installCanvasPan } from './canvas-pan'
+import { installCanvasKeyboard } from './canvas-keyboard'
 import { CANVAS_ZOOM_MIN, CANVAS_ZOOM_MAX, CANVAS_ZOOM_STEP, installCanvasZoom } from './canvas-zoom'
 import { computed, getCurrentInstance, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { Meta2d, LockState, pointInRect, type Meta2dData, type Pen } from '@meta2d/core'
+import { Meta2d, LockState, EditType, deepClone, pointInRect, type Meta2dData, type Pen } from '@meta2d/core'
 import { registerSymbols, createSymbol } from './symbols'
 import { useDataSourceStore } from '../stores/data-source'
 import { bindingPatch } from './point-protocol'
@@ -29,6 +30,7 @@ import { useMaterialsStore } from '../stores/materials'
 import { useAppearanceStore } from '../stores/appearance'
 import { registerWidgetRenderer } from './widget-renderer'
 import { createBehaviorRuntime, type RuntimeOptions } from './behavior-runtime'
+import { isSoftwareParkBackground, softwareParkEffectAdditions } from './software-park-scene'
 
 type EditorOptions = Pick<RuntimeOptions, 'notify' | 'navigate'> & {
   navigation?: () => MenuContext
@@ -60,6 +62,7 @@ function generatedThemeColor(value: unknown, theme: 'light' | 'dark') {
 }
 
 function isGeneratedThemePage(data: Pick<Meta2dData, 'pens'>) {
+  if (data.pens.some(pen => (pen as StudioPen).studioBackground)) return false
   return data.pens.some((pen) =>
     ['场景标题', '页面标题'].includes((pen as StudioPen).label ?? ''),
   )
@@ -112,6 +115,7 @@ export function useEditor(
   let previewData: Meta2dData | undefined
   let opening = false
   let removeLayerKeys: (() => void) | undefined
+  let removeCanvasKeyboard: (() => void) | undefined
   let removeCanvasZoom: (() => void) | undefined
   let removeCanvasBounds: (() => void) | undefined
   let backgroundImageShade: HTMLDivElement | undefined
@@ -280,6 +284,8 @@ export function useEditor(
       parentId: p.parentId,
       children: p.children ? [...p.children] : undefined,
       locked: p.locked,
+      studioBackground: (p as StudioPen).studioBackground,
+      image: p.image,
     }))
     scale.value = editor.store.data.scale ?? 1
     const data = editor.store.data
@@ -343,6 +349,7 @@ export function useEditor(
     behavior = createBehaviorRuntime(editor, {
       ...actions,
       active: () => preview.value,
+      processAnimations: widgetRenderer.processAnimations,
       refresh: (ids) => widgetRenderer?.refresh(ids),
     })
     instance.value = editor
@@ -377,6 +384,7 @@ export function useEditor(
     editor.canvas.externalElements.addEventListener('keydown', groupKeydown, true)
     removeLayerKeys = () =>
       editor.canvas.externalElements.removeEventListener('keydown', groupKeydown, true)
+    removeCanvasKeyboard = installCanvasKeyboard(editor, element, () => !preview.value && !opening && !panReady.value && !panning.value)
     editor.beforeRemovePens = async (pens) => {
       if (!pens.some((pen) => pen.parentId || pen.children?.length || pen.name === 'combine'))
         return true
@@ -509,6 +517,31 @@ export function useEditor(
     await addDraftPen(editor, pen as StudioPen, client)
     sync()
     editor.canvas.externalElements.focus()
+  }
+  async function applyParkEffects() {
+    const editor = instance.value
+    if (!editor || preview.value) return
+    const data = editor.data(), pens = data.pens as StudioPen[]
+    const background = pens.find(pen => pen.id === selected.value?.id && isSoftwareParkBackground(pen)) ?? pens.find(isSoftwareParkBackground)
+    if (!background) { actions.notify('当前页没有软件园底图', true); return }
+    const live = editor.store.pens[background.id!] as StudioPen
+    const additions = softwareParkEffectAdditions(pens, { ...background, ...layerWorldRect(editor, live) })
+    if (!additions.length) { actions.notify('水景与灯光已添加，进入预览即可操作'); return }
+    const before = deepClone(editor.store.data.pens, true)
+    const added = await editor.addPens(additions, false, true)
+    const overlays = added.filter(pen => (pen as StudioPen).studioLight || (pen as StudioPen).studioAnimation?.kind === 'water' || (pen as StudioPen).label === '园区窗灯熄灭底色')
+    const overlayIds = new Set(overlays.map(pen => pen.id))
+    const ordered = editor.store.data.pens.filter(pen => !overlayIds.has(pen.id))
+    ordered.splice(ordered.findIndex(pen => pen.id === background.id) + 1, 0, ...overlays)
+    editor.store.data.pens = ordered
+    // Record the complete paint order. Native batch-add redo reverses alternating
+    // layers, which can place opaque cards above their own controls.
+    const action = { type: EditType.Replace, initPens: before, pens: deepClone(ordered, true), studioLayers: true }
+    editor.pushHistory(action)
+    editor.render()
+    sync()
+    onChange()
+    actions.notify('已给当前底图添加水景流动和灯光开关，进入预览即可操作')
   }
   function select(id?: string) {
     if (preview.value || !id) return
@@ -691,7 +724,8 @@ export function useEditor(
   function applyAppearance(resetGrid = false, forceCanvasTheme = false) {
     const editor = instance.value
     if (!editor) return
-    if (!actions.published && (settings.value.followAppearance || forceCanvasTheme)) {
+    const fixedBackgroundScene = editor.store.data.pens.some(pen => (pen as StudioPen).studioBackground)
+    if (!actions.published && !fixedBackgroundScene && (settings.value.followAppearance || forceCanvasTheme)) {
       const themeChanged = settings.value.theme !== appearance.mode
       const palette = canvasThemes[appearance.mode]
       settings.value = {
@@ -928,6 +962,7 @@ export function useEditor(
     imageGeneration++
     canvasPan.value?.dispose()
     removeLayerKeys?.()
+    removeCanvasKeyboard?.()
     removeCanvasZoom?.()
     removeCanvasBounds?.()
     behavior?.dispose()
@@ -960,6 +995,7 @@ export function useEditor(
     open,
     snapshot,
     addSymbol,
+    applyParkEffects,
     select,
     update,
     remove,

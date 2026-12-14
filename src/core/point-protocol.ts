@@ -184,9 +184,11 @@ export function mappedStatus(binding: PointBinding, value: PointValue) {
   })
 }
 export function bindingPatch(pen: StudioPen, raw: PointValue): Partial<StudioPen> {
+  if (pen.studioAnimation?.followBinding && ['fan', 'fluid', 'water'].includes(pen.studioAnimation.kind)) return {}
   if (pen.widget?.kind === 'chart' && pen.widget.chartSource?.source && pen.widget.chartSource.source !== 'static') return {}
   const binding = pen.binding!
   let value = scaleValue(raw, binding.readSign, binding.readFactor)
+  if (pen.studioLight) return { visible: running(value) }
   if (
     binding.decimals !== undefined &&
     value !== null &&

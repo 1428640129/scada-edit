@@ -12,7 +12,7 @@ import AppIcon from './AppIcon.vue'
 const props = defineProps<{ disabled: boolean }>()
 const emit = defineEmits<{ symbol: [key: string] }>()
 const search = ref('')
-const categoryOrder = ['建筑园区', 'BIM楼层', '数字孪生', '工业设备']
+const categoryOrder = ['原场景模型', '写实环境', '建筑园区', 'BIM楼层', '数字孪生', '工业设备']
 const groups = computed(() =>
   categoryOrder
     .map((name) => ({

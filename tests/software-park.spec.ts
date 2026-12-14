@@ -4,7 +4,7 @@ import { createWidget } from '../src/core/widgets'
 async function openPark(page: Page, width = 960, height = 600) {
   const widget = createWidget('model3d', '智慧软件园')
   widget.theme = 'dark'
-  widget.model = { kind: 'park', view: 'perspective', autoRotate: false, showGrid: true }
+  widget.model = { kind: 'park', view: 'perspective', autoRotate: false, showGrid: true, parkWaterRunning: false }
   await page.addInitScript(({ widget, width, height }) => {
     if (localStorage.getItem('xutu-studio.project.v1')) return
     localStorage.setItem('xutu-studio.project.v1', JSON.stringify({

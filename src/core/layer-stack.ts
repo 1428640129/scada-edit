@@ -13,6 +13,7 @@ import {
 } from '@meta2d/core'
 import { pointInLine } from '@meta2d/core/src/diagrams/line/line'
 import type { StudioPen } from './types'
+import { createProcessAnimations } from './process-animation'
 
 const MOVING_SUFFIX = '-moving'
 
@@ -24,6 +25,7 @@ export function installLayerStack(
   isPreview: () => boolean,
 ) {
   const canvas = editor.canvas
+  const processAnimations = createProcessAnimations(editor)
   const container = document.createElement('div')
   container.className = 'studio-layer-stack'
   Object.assign(container.style, {
@@ -73,7 +75,7 @@ export function installLayerStack(
       userSelect: 'none',
       objectFit: pen.imageRatio ? 'contain' : 'fill',
       opacity: String(calc.globalAlpha ?? pen.globalAlpha ?? 1),
-      filter: !isPreview() && locked(pen) ? 'grayscale(1) saturate(0.2) opacity(58%)' : '',
+      filter: '',
       transform: `rotate(${calc.rotate || 0}deg) scale(${calc.flipX ? -1 : 1}, ${calc.flipY ? -1 : 1})`,
     })
   }
@@ -94,16 +96,23 @@ export function installLayerStack(
       pen.calculative.visible === false
     )
       return
-    const muted = !isPreview() && locked(pen)
+    // Locking a bitmap only protects its position. Muting it changes the visual
+    // reference beneath independent animation overlays and makes them mismatch.
+    const muted = !pen.image && !isPreview() && locked(pen)
     if (muted) {
       ctx.save()
       ctx.filter = 'grayscale(1) saturate(0.2) opacity(58%)'
+    }
+    if (processAnimations.paint(ctx, pen as StudioPen, isPreview())) {
+      if (muted) ctx.restore()
+      return
     }
     if (!liveImage && pen.image && pen.calculative.img) {
       ctx.save()
       ctxFlip(ctx, pen)
       if (pen.rotateByRoot || pen.calculative.rotate) ctxRotate(ctx, pen)
       setGlobalAlpha(ctx, pen)
+      if ((pen as StudioPen).studioLight) ctx.globalCompositeOperation = 'screen'
       drawImage(ctx, pen)
       ctx.restore()
     }
@@ -344,9 +353,11 @@ export function installLayerStack(
     container.addEventListener(event, covered, { capture: true, passive: false })
   return {
     container,
+    processAnimations,
     refresh: renderStack,
     dispose() {
       disposed = true
+      processAnimations.dispose()
       canvas.renderPens = originalRenderPens
       Object.assign(canvas.canvas.style, originalStyle)
       for (const event of events) container.removeEventListener(event, covered, true)

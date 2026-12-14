@@ -2,6 +2,7 @@
 import { computed, useId } from 'vue'
 import { symbolThumbnails, type ThumbnailShape } from '../core/symbol-thumbnails'
 import AppIcon from './AppIcon.vue'
+import processAssets from '../assets/chiller-animation.json' with { type: 'json' }
 
 const props = defineProps<{ symbolKey: string; fallback: string }>()
 const shapes = computed(() => symbolThumbnails[props.symbolKey])
@@ -15,8 +16,9 @@ function attributes(shape: ThumbnailShape) {
 </script>
 
 <template>
+  <img v-if="symbolKey === 'process-fan'" :src="processAssets.rotor" class="symbol-thumbnail" width="48" height="32" style="object-fit:contain" alt="" />
   <svg
-    v-if="shapes"
+    v-else-if="shapes"
     class="symbol-thumbnail"
     :data-thumbnail="symbolKey"
     viewBox="0 0 64 44"

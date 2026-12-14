@@ -4,6 +4,7 @@ import type { ImageAsset } from './assets'
 import type { MaterialReference } from './materials'
 import type { WidgetConfig } from './widgets'
 import type { AnimationConfig, EventRule } from './behaviors'
+import type { SceneBackgroundId } from './scene-background-catalog'
 
 export type PointValue = number | boolean | string | null
 export interface PointBinding {
@@ -38,6 +39,8 @@ export type StudioPen = Pen & {
   studioResource?: MaterialReference
   studioAnimation?: AnimationConfig
   studioEvents?: EventRule[]
+  studioBackground?: SceneBackgroundId
+  studioLight?: 'windows' | 'landscape'
 }
 export interface StudioPage {
   projectPageId?: string

@@ -371,6 +371,9 @@ const basicThumbnails: Record<string, Thumbnail> = {
 
 export const symbolThumbnails: Record<string, Thumbnail> = {
   ...basicThumbnails,
+  'process-water': [
+    path('M6 14Q12 8 18 14T30 14T42 14T54 14M10 23Q16 17 22 23T34 23T46 23T58 23M6 32Q12 26 18 32T30 32T42 32T54 32'),
+  ],
   ...Object.fromEntries(
     Object.entries(chartThumbnails).map(([key, shapes]) => ['chart-' + key, shapes]),
   ),

@@ -1,0 +1,156 @@
+{
+  "fans": [
+    {
+      "cx": 466.5,
+      "cy": 318.2,
+      "rx": 21.8,
+      "ry": 9.2
+    },
+    {
+      "cx": 516.2,
+      "cy": 325.6,
+      "rx": 21.5,
+      "ry": 9.3
+    },
+    {
+      "cx": 567,
+      "cy": 332.6,
+      "rx": 21.7,
+      "ry": 9.3
+    },
+    {
+      "cx": 399.5,
+      "cy": 389,
+      "rx": 24,
+      "ry": 10.5
+    },
+    {
+      "cx": 451.5,
+      "cy": 397,
+      "rx": 24.3,
+      "ry": 10.6
+    },
+    {
+      "cx": 503.5,
+      "cy": 405.5,
+      "rx": 24,
+      "ry": 10.6
+    },
+    {
+      "cx": 326.5,
+      "cy": 478.5,
+      "rx": 27,
+      "ry": 12.2
+    },
+    {
+      "cx": 381,
+      "cy": 487,
+      "rx": 27.5,
+      "ry": 12.3
+    },
+    {
+      "cx": 436.5,
+      "cy": 495.5,
+      "rx": 27.3,
+      "ry": 12.1
+    }
+  ],
+  "pipes": [
+    {
+      "id": "blue-back-header",
+      "family": "blue",
+      "dir": 1,
+      "width": 4,
+      "spacing": 50,
+      "d": "M249 360 L254 360 Q261 360 261 350 L261 271 Q261 247 285 247 L691 247 Q715 247 715 271 L715 347 Q715 365 729 383 Q740 397 732 413 L597 677"
+    },
+    {
+      "id": "blue-pump-header",
+      "family": "blue",
+      "dir": -1,
+      "width": 3.5,
+      "spacing": 44,
+      "d": "M617 643 L697 643 Q715 643 717 626 L777 455 Q783 436 799 436 L849 436 Q861 436 861 448 L861 468"
+    },
+    {
+      "id": "blue-chiller-back",
+      "family": "blue",
+      "dir": 1,
+      "width": 3,
+      "spacing": 36,
+      "d": "M624 405 L650 409 Q675 412 675 433 L675 445 Q674 459 692 460 L706 461"
+    },
+    {
+      "id": "blue-chiller-middle",
+      "family": "blue",
+      "dir": 1,
+      "width": 3,
+      "spacing": 36,
+      "d": "M568 484 L610 490 Q633 493 633 512 L633 528 Q631 544 651 544 L664 547"
+    },
+    {
+      "id": "blue-chiller-front",
+      "family": "blue",
+      "dir": 1,
+      "width": 3.5,
+      "spacing": 36,
+      "d": "M509 580 L551 587 Q580 591 580 612 L580 632 Q579 645 597 645 L613 645"
+    },
+    {
+      "id": "teal-back-header",
+      "family": "teal",
+      "dir": -1,
+      "width": 3,
+      "spacing": 46,
+      "d": "M269 362 Q291 363 293 345 L293 294 Q293 274 313 274 L648 274 Q670 274 670 296 L670 375"
+    },
+    {
+      "id": "teal-pump-header",
+      "family": "teal",
+      "dir": 1,
+      "width": 3.5,
+      "spacing": 42,
+      "d": "M737 669 L783 510 Q787 489 807 489 L844 489"
+    },
+    {
+      "id": "teal-chiller-back",
+      "family": "teal",
+      "dir": -1,
+      "width": 2.5,
+      "spacing": 33,
+      "d": "M622 424 L642 427 Q657 430 657 444 L657 450 Q657 460 674 462 L686 464"
+    },
+    {
+      "id": "teal-chiller-middle",
+      "family": "teal",
+      "dir": -1,
+      "width": 2.5,
+      "spacing": 33,
+      "d": "M565 508 L602 514 Q620 517 620 533 L620 537 Q620 545 637 546 L646 548"
+    },
+    {
+      "id": "teal-chiller-front",
+      "family": "teal",
+      "dir": -1,
+      "width": 3,
+      "spacing": 34,
+      "d": "M508 604 L546 611 Q568 614 568 633 L568 635 Q568 647 589 648 L603 648"
+    },
+    {
+      "id": "teal-pump-middle",
+      "family": "teal",
+      "dir": 1,
+      "width": 3,
+      "spacing": 33,
+      "d": "M772 550 L816 550"
+    },
+    {
+      "id": "teal-pump-front",
+      "family": "teal",
+      "dir": 1,
+      "width": 3.2,
+      "spacing": 34,
+      "d": "M752 621 L802 621"
+    }
+  ]
+}

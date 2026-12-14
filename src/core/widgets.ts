@@ -1,4 +1,5 @@
 import { createMenuSettings, parseMenuSettings, type MenuSettings } from './menu'
+import { createCardSettings, parseCardSettings, type CardSettings } from './card'
 import { createChartSource, parseChartSource, type ChartSource } from './chart-source'
 import { createVideoSettings, parseVideoSettings, type VideoSettings } from './video'
 import type { SymbolDefinition } from './symbols'
@@ -104,6 +105,7 @@ export interface WidgetConfig {
   menu?: MenuSettings
   model?: ModelSettings
   video?: VideoSettings
+  card?: CardSettings
 }
 
 export function createWidget(
@@ -117,6 +119,7 @@ export function createWidget(
     ...(kind === 'menu' ? { menu: createMenuSettings() } : {}),
     ...(kind === 'model3d' ? { model: createModelSettings() } : {}),
     ...(kind === 'video' ? { video: createVideoSettings() } : {}),
+    ...(kind === 'card' ? { card: createCardSettings() } : {}),
     theme: 'canvas',
     value: ['number', 'slider', 'progress', 'statistic', 'chart'].includes(kind)
       ? 68
@@ -308,6 +311,7 @@ export function parseWidget(input: unknown): WidgetConfig {
   if (!widgetKinds.includes(source.kind as WidgetKind)) throw new Error('不支持的组件类型')
   const result = createWidget(source.kind as WidgetKind, '')
   if (result.kind === 'menu') result.menu = parseMenuSettings(source.menu)
+  if (result.kind === 'card') result.card = parseCardSettings(source.card)
   if (result.kind === 'model3d')
     result.model =
       source.model === undefined ? createModelSettings() : parseModelSettings(source.model)

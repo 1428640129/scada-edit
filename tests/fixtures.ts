@@ -30,6 +30,8 @@ export const test = base.extend({
         return route.fulfill({ json: { code: 200, data: { rows: [], total: 0 } } })
       if (path.endsWith('/scada/getProjectAllTenant'))
         return route.fulfill({ json: { code: 200, data: { tenantEnabled: false, voList: [] } } })
+      if (path.endsWith('/resourceClassification/list') || path.endsWith('/resource/list'))
+        return route.fulfill({ json: { code: 200, rows: [], total: 0 } })
       if (path.endsWith('/auth/code'))
         return route.fulfill({ json: { code: 200, data: { captchaEnabled: false } } })
       if (path.endsWith('/auth/refresh') || path.endsWith('/auth/logout'))

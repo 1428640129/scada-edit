@@ -10,6 +10,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { ModelKind } from './model-catalog'
 import { addArchitecturalEdges } from './model-presentation'
+import { installSoftwareParkDynamics } from './software-park-dynamics'
 
 const loader = new GLTFLoader()
 const sourceCache = new Map<string, Promise<Group>>()
@@ -283,6 +284,7 @@ async function createSoftwarePark(dark: boolean) {
   }
   root.updateMatrixWorld(true)
   root.userData.groundBounds = ground ? new Box3().setFromObject(ground) : new Box3().setFromObject(root)
+  installSoftwareParkDynamics(root)
   addArchitecturalEdges(root)
   return root
 }
